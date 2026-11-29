@@ -1,0 +1,728 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Фокус-помодоро</title>
+<meta name="theme-color" content="#0f6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one focus column on top (timer + current task), then tasks and today's log side by side, settings at the bottom. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --surface-2:#e9edeb; --line:#d6ddd9;
+  --fg:#17201c; --muted:#5d6b64;
+  --work:#0f6b5c; --work-soft:#d7ece7;
+  --rest:#b86a12; --rest-soft:#f6e6cf;
+  --p1:#d1453b; --p2:#eb8909; --p3:#246fe0; --p4:#8a948f;
+  --danger:#b3261e;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111614; --surface:#19201d; --surface-2:#222b27; --line:#2f3a35;
+  --fg:#e6ece9; --muted:#97a59e;
+  --work:#4cc2a9; --work-soft:#173a32;
+  --rest:#f0a24a; --rest-soft:#3d2c16;
+  --p1:#ff6b60; --p2:#ffa53a; --p3:#6aa3ff; --p4:#8f9a95; --danger:#ff7a70;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#19201d; --surface-2:#222b27; --line:#2f3a35;
+  --fg:#e6ece9; --muted:#97a59e;
+  --work:#4cc2a9; --work-soft:#173a32;
+  --rest:#f0a24a; --rest-soft:#3d2c16;
+  --p1:#ff6b60; --p2:#ffa53a; --p3:#6aa3ff; --p4:#8f9a95; --danger:#ff7a70;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px}
+button:hover{background:var(--surface-2)}
+button:focus-visible,input:focus-visible,.task:focus-visible{outline:2px solid var(--accent,var(--work));outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+
+/* Focus panel */
+.focus{--accent:var(--work);--accent-soft:var(--work-soft);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;
+  display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.focus[data-phase="short"],.focus[data-phase="long"]{--accent:var(--rest);--accent-soft:var(--rest-soft)}
+.ring{position:relative;width:220px;height:220px;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:var(--surface-2)}
+.ring .prog{stroke:var(--accent);transition:stroke-dashoffset .3s linear}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.time{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:48px;font-weight:600;letter-spacing:-.02em}
+.phase{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:600}
+.dots{display:flex;gap:6px;margin-top:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.current{background:var(--accent-soft);border-radius:10px;padding:12px 14px;min-width:0}
+.current .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.current .name{font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.current .name.empty{color:var(--muted);font-weight:500}
+.current .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;min-width:120px}
+.primary:hover{background:var(--accent);filter:brightness(1.08)}
+.status{font-size:13px;color:var(--muted)}
+.banner{border-radius:10px;padding:10px 14px;background:var(--accent-soft);border:1px solid var(--accent);font-weight:500}
+
+/* Columns */
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.group{display:flex;flex-direction:column;gap:6px}
+.group-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.flag{width:10px;height:10px;border-radius:2px;display:inline-block}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:8px;background:var(--surface);cursor:pointer}
+.task:hover{background:var(--surface-2)}
+.task.active{background:var(--work-soft);border-color:var(--work);border-left-color:var(--pc)}
+.task .t-name{font-weight:500;overflow-wrap:anywhere}
+.task .t-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.task .overdue{color:var(--danger)}
+.task .acts{display:flex;gap:6px;align-items:center}
+.task .acts button{padding:5px 10px;font-size:13px}
+.task .err{grid-column:1/-1;font-size:12px;color:var(--danger)}
+.hint{font-size:13px;color:var(--muted)}
+.pick-me .panel-head h2{color:var(--work)}
+.pick-me .task{animation:nudge 1.2s ease-out 1}
+@keyframes nudge{0%{box-shadow:0 0 0 0 var(--work)}100%{box-shadow:0 0 0 6px transparent}}
+@media (prefers-reduced-motion:reduce){.pick-me .task{animation:none}.ring .prog{transition:none}}
+
+.totals{display:flex;gap:18px;flex-wrap:wrap}
+.totals div{display:flex;flex-direction:column}
+.totals b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:22px}
+.totals span{font-size:12px;color:var(--muted)}
+.logrow{display:flex;flex-direction:column;gap:4px}
+.logrow .top{display:flex;justify-content:space-between;gap:10px}
+.logrow .top span:first-child{overflow-wrap:anywhere;min-width:0}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--work)}
+.done-mark{color:var(--work);font-size:12px;font-weight:600}
+
+details.panel summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sum-info{margin-left:auto;font-weight:400;color:var(--muted);font-size:13px;font-family:var(--font-num)}
+.setup{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.sub{border-top:1px solid var(--line);padding-top:14px}
+details.panel{padding-block:14px}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::before{content:"▸ ";color:var(--muted)}
+details[open].panel summary::before{content:"▾ "}
+.durs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px 32px;max-width:760px}
+.durs label{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;align-items:center;gap:8px}
+.durs .unit{font-size:13px;color:var(--muted)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.step button{border:0;border-radius:0;padding:6px 11px;background:var(--surface-2)}
+.step input{width:52px;border:0;border-radius:0;text-align:center;font-family:var(--font-num);-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 20px;border-top:1px solid var(--line);padding-top:14px}
+.sw{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:38px;height:22px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);position:relative;cursor:pointer;margin:1px 0 0;padding:0;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.sw input:checked{background:var(--work);border-color:var(--work)}
+.sw input:checked::after{transform:translateX(16px);background:var(--surface)}
+.sw span{display:flex;flex-direction:column}
+.sw small{color:var(--muted);font-size:12.5px}
+.vol{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vol input{flex:1;min-width:100px;accent-color:var(--work)}
+.token-row{display:flex;gap:8px;flex-wrap:wrap}
+.token-row input{flex:1;min-width:0}
+.note{font-size:13px;color:var(--muted);max-width:70ch}
+.note code{font-family:var(--font-num);font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px}
+
+@media (max-width:760px){
+  .focus{grid-template-columns:1fr;justify-items:center;padding:18px}
+  .side{width:100%}
+  .cols{grid-template-columns:1fr}
+  .time{font-size:42px}
+}
+</style>
+</head><body>
+
+<div class="wrap">
+  <details class="panel" id="settingsPanel">
+    <summary><span>Налаштування</span><span class="sum-info" id="sumInfo"></span></summary>
+    <div class="setup" id="setupPanel">
+    <div class="durs">
+      <label for="sWork"><span>Робота</span><span class="step"><button data-step="sWork,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sWork" min="1" max="180"><button data-step="sWork,5" aria-label="Більше на 5 хв">+</button></span><span class="unit">хв</span></label>
+      <label for="sShort"><span>Перерва</span><span class="step"><button data-step="sShort,-1" aria-label="Менше на 1 хв">−</button><input type="number" id="sShort" min="1" max="60"><button data-step="sShort,1" aria-label="Більше на 1 хв">+</button></span><span class="unit">хв</span></label>
+      <label for="sLong"><span>Довга перерва</span><span class="step"><button data-step="sLong,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sLong" min="1" max="90"><button data-step="sLong,5" aria-label="Більше на 5 хв">+</button></span><span class="unit">хв</span></label>
+      <label for="sEvery"><span>Довга перерва після</span><span class="step"><button data-step="sEvery,-1" aria-label="Менше">−</button><input type="number" id="sEvery" min="2" max="12"><button data-step="sEvery,1" aria-label="Більше">+</button></span><span class="unit">помодоро</span></label>
+    </div>
+    <p class="note">Зміна тривалості діє одразу, навіть посеред фази: таймер просто подовжиться або скоротиться.</p>
+    <div class="switches">
+      <label class="sw" for="sAutoBreak"><input type="checkbox" id="sAutoBreak"><span><b>Перерва починається сама</b><small>Вимкнено: після помодоро таймер зупиняється й чекає на «Старт».</small></span></label>
+      <label class="sw" for="sAutoWork"><input type="checkbox" id="sAutoWork"><span><b>Нова помодоро починається сама</b><small>Вимкнено: після перерви таймер чекає на «Старт».</small></span></label>
+      <label class="sw" for="sSound"><input type="checkbox" id="sSound"><span><b>Звук</b><small>Тихий біп у кінці фази, подвійний на початку наступної.</small></span></label>
+      <div class="vol"><label for="sVol">Гучність</label><input type="range" id="sVol" min="0.1" max="1" step="0.1"><button id="btnListen">Послухати</button></div>
+    </div>
+    <h2 class="sub">Сповіщення</h2>
+    <div class="controls"><button id="btnNotif">Увімкнути сповіщення Chrome</button><button id="btnTest">Перевірити сигнал</button></div>
+    <div id="tokenBox" hidden style="display:flex;flex-direction:column;gap:8px">
+      <h2>Todoist API-токен</h2>
+      <p class="note">Ця копія відкрита поза claude.ai, тому їй потрібен твій токен. Візьми його в Todoist: Налаштування → Інтеграції → Для розробників. Токен зберігається лише в цьому браузері.</p>
+      <div class="token-row"><input type="password" id="sToken" placeholder="Встав токен" autocomplete="off"><button id="btnToken">Зберегти</button></div>
+    </div>
+    <p class="note" id="modeNote"></p>
+    </div>
+  </details>
+
+  <section class="focus" id="focus" data-phase="work">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="8"/>
+        <circle class="prog" id="prog" cx="60" cy="60" r="54" fill="none" stroke-width="8" stroke-linecap="round"/></svg>
+      <div class="center">
+        <div class="phase" id="phaseLabel">Робота</div>
+        <div class="time" id="time">45:00</div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="current">
+        <div class="label">Зараз працюю над</div>
+        <div class="name empty" id="curName">Обери задачу зі списку нижче</div>
+        <div class="meta" id="curMeta"></div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btnStart">Старт</button>
+        <button id="btnSkip" title="Завершити цю фазу і перейти до наступної">Пропустити фазу</button>
+        <button id="btnReset">Скинути</button>
+        <button id="btnClearTask">Без задачі</button>
+        <button id="btnSound" aria-pressed="true">Звук увімк.</button>
+      </div>
+      <div class="banner" id="banner" hidden></div>
+      <div class="status" id="notifStatus"></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" id="tasksPanel">
+      <div class="panel-head">
+        <h2>Задачі на сьогодні</h2>
+        <button id="btnReload">Оновити з Todoist</button>
+      </div>
+      <div class="hint" id="tasksHint">Завантажую задачі…</div>
+      <div id="taskGroups" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Сьогодні</h2><span class="hint" id="syncNote"></span></div>
+      <div class="totals">
+        <div><b id="totFocus">0:00</b><span>годин фокусу</span></div>
+        <div><b id="totPomos">0</b><span>помодоро</span></div>
+        <div><b id="totTasks">0</b><span>задач закрито</span></div>
+      </div>
+      <div id="logList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+  </div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("fp_"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("fp_"+k, JSON.stringify(v)); }catch(e){} }
+};
+const pad = n => String(n).padStart(2,"0");
+const dayKey = (d=new Date()) => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fmtMS = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return pad(Math.floor(s/60))+":"+pad(s%60); };
+const fmtHM = ms => { const m = Math.round(ms/60000); return Math.floor(m/60)+":"+pad(m%60); };
+const fmtDur = ms => { const m = Math.round(ms/60000); return m < 60 ? m+" хв" : Math.floor(m/60)+" год "+pad(m%60)+" хв"; };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- settings & state ---------- */
+const DEF = {work:45, short:10, long:15, longEvery:4, autoBreak:true, autoWork:true, sound:true, vol:0.5};
+const cfg = Object.assign({}, DEF, store.get("cfg", {}));
+const PHASE_NAME = {work:"Робота", short:"Перерва", long:"Довга перерва"};
+const dur = p => (p==="work"?cfg.work : p==="short"?cfg.short : cfg.long)*60000;
+
+let S = Object.assign({phase:"work", running:false, endsAt:null, remaining:dur("work"), workDone:0, task:null, segStart:null}, store.get("state", {}));
+const saveState = () => store.set("state", S);
+
+let LOG = store.get("log", []);            // [{id, day, taskId, taskName, priority, start, end, ms, kind}]
+LOG = LOG.filter(e => e.day >= dayKey(new Date(Date.now()-14*864e5)));  // keep two weeks locally
+const saveLog = () => store.set("log", LOG);
+
+let TASKS = [];
+let doneToday = store.get("done_"+dayKey(), []);
+let confirmId = null, rowErr = {};
+
+/* ---------- optional platform pieces ---------- */
+let mcp = null, db = null, mode = "pending";
+const TODOIST = "Todoist";
+
+async function initPlatform(){
+  if (window.claude && typeof window.claude.use === "function"){
+    try { mcp = await window.claude.use("mcp"); } catch(e){ mcp = null; }
+    try { db = await window.claude.use("db"); } catch(e){ db = null; }
+  }
+  mode = mcp ? "connector" : "token";
+  renderMode();
+  if (db) pullDbLog();
+}
+
+/* ---------- Todoist ---------- */
+function normalise(t){
+  return {id:String(t.id), name:t.content, priority:t.priority, due:t.dueDate||"", recurring:!!t.recurring, duration:t.duration||"", description:t.description||""};
+}
+async function fetchTasksConnector(){
+  let out = [], cursor;
+  for (let page=0; page<5; page++){
+    const input = {startDate:"today", limit:100}; if (cursor) input.cursor = cursor;
+    const r = await mcp.callTool(TODOIST, "find-tasks-by-date", input, {cache:false});
+    let p = r.payload; if (typeof p === "string"){ try{ p = JSON.parse(p); }catch(e){ p = {}; } }
+    (p.tasks||[]).forEach(t => out.push(normalise(t)));
+    if (!p.hasMore || !p.nextCursor) break; cursor = p.nextCursor;
+  }
+  return out;
+}
+async function fetchTasksToken(){
+  const token = store.get("token", "");
+  if (!token) throw {code:"no_token"};
+  let out = [], cursor = null;
+  for (let page=0; page<5; page++){
+    const u = new URL("https://api.todoist.com/api/v1/tasks/filter");
+    u.searchParams.set("query","today | overdue"); u.searchParams.set("limit","200");
+    if (cursor) u.searchParams.set("cursor", cursor);
+    const res = await fetch(u, {headers:{Authorization:"Bearer "+token}});
+    if (res.status===401 || res.status===403) throw {code:"bad_token"};
+    if (!res.ok) throw {code:"http", message:"Todoist відповів "+res.status};
+    const j = await res.json();
+    (j.results||[]).forEach(t => out.push({id:String(t.id), name:t.content, description:t.description||"", priority:"p"+(5-(t.priority||1)),
+      due:(t.due && (t.due.datetime||t.due.date))||"", recurring:!!(t.due&&t.due.is_recurring),
+      duration:t.duration ? (t.duration.amount+(t.duration.unit==="day"?"d":"m")) : ""}));
+    if (!j.next_cursor) break; cursor = j.next_cursor;
+  }
+  return out;
+}
+async function completeTodoist(id){
+  if (mode==="connector") return mcp.callTool(TODOIST, "complete-tasks", {ids:[id]});
+  const res = await fetch("https://api.todoist.com/api/v1/tasks/"+encodeURIComponent(id)+"/close",
+    {method:"POST", headers:{Authorization:"Bearer "+store.get("token","")}});
+  if (!res.ok) throw {code:"http", message:"Todoist відповів "+res.status};
+}
+function errText(e){
+  const c = e && e.code;
+  if (c==="no_token") return "Встав Todoist-токен у налаштуваннях унизу, щоб підтягнути задачі.";
+  if (c==="bad_token") return "Todoist не прийняв токен. Перевір його в налаштуваннях.";
+  if (c==="needs_reauth") return "Підключення Todoist застаріло. Перепідключи його в claude.ai → Налаштування → Конектори.";
+  if (c==="server_not_connected" || c==="selection_required") return "Todoist не підключено. Додай його в claude.ai → Налаштування → Конектори.";
+  if (c==="not_in_manifest" || c==="approval_required") return "Сторінка не має дозволу на Todoist. Натисни «Оновити з Todoist» і дозволь доступ.";
+  if (c==="server_unavailable") return "Todoist зараз не відповідає. Спробуй оновити за хвилину.";
+  if (e instanceof TypeError) return "Не вдалося з'єднатися з Todoist. Перевір інтернет.";
+  return "Не вдалося завантажити задачі" + (e && e.message ? ": "+e.message : ".");
+}
+async function loadTasks(){
+  $("tasksHint").hidden = false; $("tasksHint").textContent = "Завантажую задачі…";
+  $("btnReload").disabled = true;
+  try{
+    const list = mode==="connector" ? await fetchTasksConnector() : await fetchTasksToken();
+    const done = new Set(doneToday.map(d=>d.id));
+    TASKS = list.filter(t => !done.has(t.id));
+    $("tasksHint").hidden = TASKS.length > 0;
+    if (!TASKS.length) $("tasksHint").textContent = "На сьогодні задач немає.";
+  }catch(e){
+    $("tasksHint").hidden = false; $("tasksHint").textContent = errText(e);
+    if (e && e.code==="no_token") $("settingsPanel").open = true;
+  }
+  $("btnReload").disabled = false;
+  renderTasks();
+}
+
+/* ---------- time tracking ---------- */
+function closeSegment(at){
+  if (S.segStart){
+    const ms = at - S.segStart;
+    if (ms >= 5000){
+      const e = {id:uid(), day:dayKey(new Date(S.segStart)), taskId:S.task?S.task.id:null, taskName:S.task?S.task.name:"Без задачі",
+                 priority:S.task?S.task.priority:"", start:S.segStart, end:at, ms, kind:"work"};
+      LOG.push(e); saveLog(); pushDb(e);
+    }
+  }
+  S.segStart = (S.running && S.phase==="work") ? at : null;
+}
+function pushDb(e){
+  if (!db) return;
+  db.collection("sessions").doc(e.id).set(e).then(()=>{ $("syncNote").textContent = "Збережено в хмарі"; })
+    .catch(()=>{ $("syncNote").textContent = "Збережено лише в цьому браузері"; });
+}
+async function pullDbLog(){
+  try{
+    const snap = await db.collection("sessions").where("day","==",dayKey()).get();
+    const have = new Set(LOG.map(e=>e.id)); let added = false;
+    snap.docs.forEach(d => { const v = d.data(); if (v && !have.has(d.id)){ LOG.push(Object.assign({id:d.id}, v)); added = true; } });
+    if (added){ saveLog(); renderLog(); }
+    $("syncNote").textContent = "Синхронізовано";
+  }catch(e){ $("syncNote").textContent = "Журнал лише в цьому браузері"; }
+}
+function countPomo(){
+  const k = "pomos_"+dayKey(); store.set(k, store.get(k,0)+1);
+}
+
+/* ---------- timer ---------- */
+function start(){
+  if (S.running) return;
+  ensureAudio();
+  const now = Date.now();
+  S.running = true; S.endsAt = now + S.remaining;
+  if (S.phase==="work") S.segStart = now;
+  beep(2);
+  hideBanner(); saveState(); render();
+}
+function pause(){
+  if (!S.running) return;
+  const now = Date.now();
+  S.running = false; closeSegment(now);
+  S.remaining = Math.max(0, S.endsAt - now); S.endsAt = null;
+  saveState(); render();
+}
+function finishPhase(at, silent){
+  const now = Date.now();
+  const was = S.phase;
+  if (was==="work"){
+    S.running = false; closeSegment(at);
+    S.workDone += 1; countPomo();
+  }
+  let next;
+  if (was==="work") next = (S.workDone % cfg.longEvery === 0) ? "long" : "short";
+  else { next = "work"; if (was==="long") S.workDone = 0; }
+  S.phase = next; S.remaining = dur(next);
+  const auto = next==="work" ? cfg.autoWork : cfg.autoBreak;
+  S.running = auto; S.endsAt = auto ? now + S.remaining : null;
+  S.segStart = (auto && next==="work") ? now : null;
+  saveState();
+  if (auto) setTimeout(()=>beep(2), silent ? 0 : 1100);
+  if (!silent){
+    if (was==="work") alertUser("Помодоро завершено", (next==="long"?"Довга перерва ":"Перерва ")+Math.round(dur(next)/60000)+" хв." + (auto?"":" Натисни «Старт», коли будеш готовий."));
+    else alertUser("Перерва закінчилась", (S.task ? "Повертаємось до: "+S.task.name : "Обери задачу і до роботи.") + (auto?"":" Натисни «Старт»."));
+  }
+  render(); renderLog();
+}
+function skip(){
+  if (S.phase==="work" && !S.running && S.remaining===dur("work")){ // nothing worked yet: just go to break
+    S.phase = "short"; S.remaining = dur("short"); saveState(); render(); return;
+  }
+  if (S.phase==="work" && !S.running){ S.running = true; S.endsAt = Date.now(); S.segStart = null; }
+  finishPhase(Date.now(), true);
+}
+function reset(){
+  if (S.running) pause();
+  S.remaining = dur(S.phase); saveState(); render();
+}
+function tick(){
+  if (S.running && Date.now() >= S.endsAt) finishPhase(S.endsAt);
+  renderClock();
+}
+
+/* ---------- tasks ---------- */
+function selectTask(t){
+  const now = Date.now();
+  closeSegment(now);
+  S.task = t ? {id:t.id, name:t.name, priority:t.priority} : null;
+  if (S.running && S.phase==="work") S.segStart = now;
+  $("tasksPanel").classList.remove("pick-me");
+  saveState(); render(); renderLog();
+}
+// English note appended to the task description before it is closed, e.g. "Time spent (2026-11-25): 1h 15m (~1.7 pomodoros)"
+function fmtEn(ms){ const m = Math.max(1, Math.round(ms/60000)); return m < 60 ? m+"m" : Math.floor(m/60)+"h"+(m%60 ? " "+(m%60)+"m" : ""); }
+function timeSpentMs(t){
+  const d = dayKey();
+  return LOG.filter(e => e.taskId===t.id && (!t.recurring || e.day===d)).reduce((s,e)=>s+e.ms, 0);
+}
+async function writeTimeSpent(t){
+  if (t.noted) return true;
+  const ms = timeSpentMs(t); if (ms < 60000) return true;
+  const pomos = Math.round(ms/(cfg.work*60000)*10)/10;
+  const line = "Time spent ("+dayKey()+"): "+fmtEn(ms)+" (~"+pomos+" pomodoro"+(pomos===1?"":"s")+" of "+cfg.work+"m)";
+  const desc = (t.description ? t.description.replace(/\s+$/,"")+"\n\n" : "") + line;
+  try{
+    if (mode==="connector") await mcp.callTool(TODOIST, "update-tasks", {tasks:[{id:t.id, description:desc}]});
+    else {
+      const res = await fetch("https://api.todoist.com/api/v1/tasks/"+encodeURIComponent(t.id),
+        {method:"POST", headers:{Authorization:"Bearer "+store.get("token",""), "Content-Type":"application/json"}, body:JSON.stringify({description:desc})});
+      if (!res.ok) throw {code:"http"};
+    }
+    t.description = desc; t.noted = true; return true;
+  }catch(e){ return false; }
+}
+async function completeTask(id){
+  const t = TASKS.find(x=>x.id===id); if (!t) return;
+  confirmId = null; rowErr[id] = "Записую витрачений час і закриваю в Todoist…"; renderTasks();
+  if (S.task && S.task.id===id){ closeSegment(Date.now()); }
+  const noted = await writeTimeSpent(t);
+  try{
+    await completeTodoist(id);
+    if (!noted) setTimeout(()=>showBanner("«"+t.name+"» закрито, але час не вдалося записати в опис задачі."), 50);
+    delete rowErr[id];
+    if (S.task && S.task.id===id){
+      closeSegment(Date.now()); S.task = null;
+      if (S.running && S.phase==="work") S.segStart = Date.now();
+      $("tasksPanel").classList.add("pick-me");
+      showBanner("«"+t.name+"» закрито. Обери наступну задачу — таймер іде далі.");
+    }
+    doneToday.push({id, name:t.name, at:Date.now()}); store.set("done_"+dayKey(), doneToday);
+    TASKS = TASKS.filter(x=>x.id!==id);
+    saveState(); render(); renderLog();
+  }catch(e){
+    rowErr[id] = (e && e.code && e.code!=="http" && e.code!=="tool_error") ? errText(e) : "Не вдалося закрити в Todoist. Спробуй ще раз.";
+    renderTasks();
+  }
+}
+
+/* ---------- notifications & sound ---------- */
+let audio = null;
+function ensureAudio(){ try{ if (!audio){ const A = window.AudioContext||window.webkitAudioContext; if (A) audio = new A(); } if (audio && audio.state==="suspended") audio.resume(); }catch(e){} }
+// times=1: soft single beep (a phase ended); times=2: double beep (the next phase started)
+function beep(times, force){
+  if ((!cfg.sound && !force) || !audio) return;
+  try{
+    const t0 = audio.currentTime + 0.02, peak = 0.12 * cfg.vol;
+    for (let i=0; i<times; i++){
+      const s = t0 + i*0.22, o = audio.createOscillator(), g = audio.createGain();
+      o.type = "sine"; o.frequency.value = times===1 ? 740 : 988;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(peak, s+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, s+0.16);
+      o.connect(g).connect(audio.destination); o.start(s); o.stop(s+0.18);
+    }
+  }catch(e){}
+}
+function notifSupported(){ return "Notification" in window; }
+function sysNotify(title, body){
+  try{
+    if (notifSupported() && Notification.permission==="granted"){
+      const n = new Notification(title, {body, tag:"focus-pomodoro", requireInteraction:false});
+      n.onclick = () => { window.focus(); n.close(); };
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+let flashTimer = null;
+function alertUser(title, body){
+  beep(1); sysNotify(title, body); showBanner(title+". "+body);
+  if (document.hidden){
+    let on = false; clearInterval(flashTimer);
+    flashTimer = setInterval(()=>{ on = !on; document.title = on ? "⏰ "+title : titleNow(); }, 1000);
+  }
+}
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ clearInterval(flashTimer); flashTimer=null; renderClock(); } });
+async function askNotif(){
+  ensureAudio();
+  if (!notifSupported()){ renderNotif("Цей браузер не підтримує сповіщення."); return; }
+  try{ await Notification.requestPermission(); }catch(e){}
+  renderNotif();
+}
+function renderNotif(msg){
+  const el = $("notifStatus");
+  if (msg){ el.textContent = msg; return; }
+  let p = "unsupported"; try{ if (notifSupported()) p = Notification.permission; }catch(e){}
+  if (p==="granted") el.textContent = "Сповіщення Chrome увімкнені. Плюс звук і заголовок вкладки.";
+  else if (p==="denied") el.textContent = (mode==="connector")
+    ? "Всередині claude.ai Chrome не дає системних сповіщень. Буде звук, банер і мигання вкладки. Для сповіщень відкрий окрему копію файлу (див. налаштування)."
+    : "Сповіщення заблоковані. Дозволь їх для цієї сторінки в налаштуваннях сайту Chrome (значок замка в адресному рядку).";
+  else el.textContent = "Сповіщення ще не дозволені. Налаштування → «Увімкнути сповіщення Chrome». Звук і банер працюють і так.";
+}
+function showBanner(t){ $("banner").textContent = t; $("banner").hidden = false; }
+function hideBanner(){ $("banner").hidden = true; }
+
+/* ---------- rendering ---------- */
+const CIRC = 2*Math.PI*54;
+$("prog").setAttribute("stroke-dasharray", CIRC.toFixed(2));
+function remainingNow(){ return S.running ? Math.max(0, S.endsAt - Date.now()) : S.remaining; }
+const PHASE_ICON = {work:"🔨", short:"🏋️", long:"🏋️"};
+function titleNow(){ return PHASE_ICON[S.phase]+" "+fmtMS(remainingNow())+(S.task&&S.phase==="work" ? " · "+S.task.name : " · "+PHASE_NAME[S.phase]); }
+// Tab / window icon: hammer for work minutes, squat icon for rest minutes (shown where the page owns the window icon).
+let favLink = null;
+function drawFavicon(v){
+  try{
+    if (!favLink){ favLink = document.createElement("link"); favLink.rel = "icon"; document.head.appendChild(favLink); }
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d");
+    g.textAlign = "center"; g.textBaseline = "middle";
+    if (!v){ g.font = "52px serif"; g.fillText("🍅", 32, 36); }
+    else {
+      g.font = "30px serif"; g.fillText(PHASE_ICON[S.phase], 32, 18);
+      g.font = "bold 30px system-ui, sans-serif";
+      g.fillStyle = S.phase==="work" ? "#0f6b5c" : "#b86a12"; g.fillText(String(v), 32, 49);
+    }
+    favLink.href = c.toDataURL("image/png");
+  }catch(e){}
+}
+// Minutes left on the installed app's taskbar icon (Badging API). Silently does nothing where unsupported.
+let lastBadge = null;
+function updateBadge(rem){
+  const v = S.running ? Math.max(1, Math.ceil(rem/60000)) : 0;
+  const key = v+S.phase;
+  if (key === lastBadge) return;
+  lastBadge = key;
+  drawFavicon(v);
+  try{
+    if (v && navigator.setAppBadge) navigator.setAppBadge(v).catch(()=>{});
+    else if (!v && navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
+  }catch(e){}
+}
+function renderClock(){
+  const rem = remainingNow(), total = dur(S.phase);
+  $("time").textContent = fmtMS(rem);
+  $("prog").setAttribute("stroke-dashoffset", (CIRC * (1 - Math.min(1, rem/total))).toFixed(2));
+  if (!flashTimer) document.title = S.running ? titleNow() : "Фокус-помодоро";
+  updateBadge(rem);
+  if (S.task && S.phase==="work"){
+    const live = S.segStart ? Date.now()-S.segStart : 0;
+    $("curMeta").textContent = "Сьогодні на цій задачі: "+fmtDur(taskTotal(S.task.id)+live);
+  }
+}
+function render(){
+  $("focus").dataset.phase = S.phase;
+  $("phaseLabel").textContent = PHASE_NAME[S.phase];
+  $("btnStart").textContent = S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт");
+  const n = cfg.longEvery, done = S.workDone % n === 0 && S.phase==="long" ? n : S.workDone % n;
+  $("dots").innerHTML = Array.from({length:n}, (_,i)=>'<i class="'+(i<done?"on":"")+'"></i>').join("");
+  $("dots").title = "Помодоро в цьому циклі: "+done+" з "+n;
+  const nm = $("curName");
+  if (S.task){ nm.textContent = S.task.name; nm.classList.remove("empty"); }
+  else { nm.textContent = S.phase==="work" ? "Обери задачу зі списку нижче" : "Відпочинок"; nm.classList.add("empty"); $("curMeta").textContent = S.phase==="work" && S.running ? "Час іде в «Без задачі»" : ""; }
+  $("btnClearTask").disabled = !S.task;
+  renderClock(); renderTasks();
+}
+const PR = [["p1","Пріоритет 1","--p1"],["p2","Пріоритет 2","--p2"],["p3","Пріоритет 3","--p3"],["p4","Без пріоритету","--p4"]];
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function dueLabel(due){
+  if (!due) return "";
+  const d = due.slice(0,10), today = dayKey();
+  if (d < today) return '<span class="overdue">прострочено '+esc(d.slice(8,10)+"."+d.slice(5,7))+'</span>';
+  return due.length > 10 ? "о "+esc(due.slice(11,16)) : "сьогодні";
+}
+function renderTasks(){
+  const box = $("taskGroups");
+  const sorted = TASKS.slice().sort((a,b)=> a.priority.localeCompare(b.priority) || (a.due||"9").localeCompare(b.due||"9"));
+  box.innerHTML = PR.map(([p,label,col])=>{
+    const items = sorted.filter(t=>t.priority===p); if (!items.length) return "";
+    return '<div class="group"><div class="group-title" style="color:var('+col+')"><span class="flag" style="background:var('+col+')"></span>'+label+' · '+items.length+'</div>'+
+      items.map(t=>{
+        const active = S.task && S.task.id===t.id, spent = taskTotal(t.id);
+        const meta = [dueLabel(t.due), t.duration?("план "+esc(t.duration)):"", t.recurring?"повторювана":"", spent?("витрачено "+fmtDur(spent)):""].filter(Boolean).join("</span><span>");
+        const acts = confirmId===t.id
+          ? '<span class="hint">Закрити в Todoist?</span><button data-yes="'+t.id+'">Так</button><button data-no="1">Ні</button>'
+          : '<button data-done="'+t.id+'" title="Позначити виконаною в Todoist">✓ Готово</button>';
+        return '<div class="task'+(active?" active":"")+'" tabindex="0" role="button" data-pick="'+t.id+'" style="--pc:var('+col+')">'+
+          '<div><div class="t-name">'+esc(t.name)+'</div><div class="t-meta"><span>'+meta+'</span></div></div>'+
+          '<div class="acts">'+acts+'</div>'+(rowErr[t.id]?'<div class="err">'+esc(rowErr[t.id])+'</div>':"")+'</div>';
+      }).join("")+'</div>';
+  }).join("");
+}
+function todayLog(){ const d = dayKey(); return LOG.filter(e=>e.day===d); }
+function taskTotal(id){ return todayLog().filter(e=>e.taskId===id).reduce((s,e)=>s+e.ms,0); }
+function renderLog(){
+  const items = todayLog(), byTask = new Map();
+  items.forEach(e=>{ const k = e.taskId||"none"; const v = byTask.get(k)||{name:e.taskName, ms:0, priority:e.priority}; v.ms += e.ms; byTask.set(k, v); });
+  const total = items.reduce((s,e)=>s+e.ms,0);
+  $("totFocus").textContent = fmtHM(total);
+  $("totPomos").textContent = store.get("pomos_"+dayKey(), 0);
+  $("totTasks").textContent = doneToday.length;
+  const doneIds = new Set(doneToday.map(d=>d.id));
+  const rows = [...byTask.entries()].sort((a,b)=>b[1].ms-a[1].ms);
+  const max = rows.length ? rows[0][1].ms : 1;
+  $("logList").innerHTML = rows.length ? rows.map(([id,v])=>
+    '<div class="logrow"><div class="top"><span>'+esc(v.name)+(doneIds.has(id)?' <span class="done-mark">✓ закрито</span>':"")+'</span><span class="num">'+fmtDur(v.ms)+'</span></div>'+
+    '<div class="bar"><i style="width:'+Math.max(3, v.ms/max*100).toFixed(1)+'%"></i></div></div>').join("")
+    : '<div class="hint">Тут з’явиться, скільки часу ти провів у кожній задачі. Обери задачу й натисни «Старт».</div>';
+}
+function renderMode(){
+  $("tokenBox").hidden = mode!=="token";
+  $("modeNote").innerHTML = mode==="connector"
+    ? "Задачі йдуть через твій Todoist-конектор у claude.ai, токен не потрібен. Журнал часу зберігається в цьому браузері й у сховищі сторінки."
+    : "Окрема копія: задачі йдуть напряму з Todoist API за твоїм токеном, журнал часу зберігається в цьому браузері.";
+  renderNotif();
+}
+function syncCfgInputs(){
+  $("sWork").value = cfg.work; $("sShort").value = cfg.short; $("sLong").value = cfg.long; $("sEvery").value = cfg.longEvery;
+  $("sAutoBreak").checked = cfg.autoBreak; $("sAutoWork").checked = cfg.autoWork; $("sSound").checked = cfg.sound;
+  $("sVol").value = cfg.vol;
+  $("btnSound").textContent = cfg.sound ? "Звук увімк." : "Без звуку";
+  $("btnSound").setAttribute("aria-pressed", String(cfg.sound));
+  $("sumInfo").textContent = cfg.work+" / "+cfg.short+" / "+cfg.long+" хв · автостарт "+
+    (cfg.autoBreak&&cfg.autoWork ? "увімк." : (!cfg.autoBreak&&!cfg.autoWork ? "вимк." : "частково"))+" · звук "+(cfg.sound?"увімк.":"вимк.");
+}
+const PHASE_OF = {work:"work", short:"short", long:"long"};
+function applyCfg(k, v){
+  const ph = PHASE_OF[k];
+  const oldD = ph ? dur(ph) : 0;
+  cfg[k] = v; store.set("cfg", cfg);
+  if (ph && ph===S.phase){
+    const delta = dur(ph) - oldD;
+    if (S.running) S.endsAt += delta;
+    else S.remaining = Math.max(0, S.remaining + delta);
+  }
+}
+
+/* ---------- events ---------- */
+$("btnStart").onclick = () => S.running ? pause() : start();
+$("btnSkip").onclick = skip;
+$("btnReset").onclick = reset;
+$("btnClearTask").onclick = () => selectTask(null);
+$("btnReload").onclick = loadTasks;
+$("btnNotif").onclick = askNotif;
+$("btnTest").onclick = () => { ensureAudio(); alertUser("Перевірка", "Так виглядатиме сигнал наприкінці фази."); };
+$("btnToken").onclick = () => { store.set("token", $("sToken").value.trim()); $("sToken").value = ""; loadTasks(); };
+$("taskGroups").addEventListener("click", e=>{
+  const b = e.target.closest("button");
+  if (b){
+    e.stopPropagation();
+    if (b.dataset.done){ confirmId = b.dataset.done; renderTasks(); }
+    else if (b.dataset.yes){ completeTask(b.dataset.yes); }
+    else if (b.dataset.no){ confirmId = null; renderTasks(); }
+    return;
+  }
+  const row = e.target.closest("[data-pick]");
+  if (row){ const t = TASKS.find(x=>x.id===row.dataset.pick); if (t) selectTask(S.task && S.task.id===t.id ? S.task : t); }
+});
+$("taskGroups").addEventListener("keydown", e=>{
+  if ((e.key==="Enter"||e.key===" ") && e.target.dataset && e.target.dataset.pick){ e.preventDefault(); e.target.click(); }
+});
+const DUR_INPUTS = {sWork:"work", sShort:"short", sLong:"long", sEvery:"longEvery"};
+function setDur(id, v){
+  const el = $(id), min = Number(el.min), max = Number(el.max);
+  v = Math.round(Number(v)); if (!(v>0)) { syncCfgInputs(); return; }
+  v = Math.min(max, Math.max(min, v));
+  applyCfg(DUR_INPUTS[id], v); syncCfgInputs(); saveState(); render();
+}
+Object.keys(DUR_INPUTS).forEach(id => $(id).addEventListener("change", ()=>setDur(id, $(id).value)));
+$("setupPanel").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step){ e.preventDefault(); const [id,d] = b.dataset.step.split(","); setDur(id, cfg[DUR_INPUTS[id]] + Number(d)); }
+});
+[["sAutoBreak","autoBreak"],["sAutoWork","autoWork"],["sSound","sound"]].forEach(([id,k])=>{
+  $(id).addEventListener("change", ()=>{ cfg[k] = $(id).checked; store.set("cfg", cfg); syncCfgInputs(); });
+});
+$("sVol").addEventListener("input", ()=>{ cfg.vol = Number($("sVol").value); store.set("cfg", cfg); });
+$("sVol").addEventListener("change", ()=>{ ensureAudio(); beep(1, true); });
+$("btnSound").onclick = () => { cfg.sound = !cfg.sound; store.set("cfg", cfg); syncCfgInputs(); if (cfg.sound){ ensureAudio(); beep(1); } };
+$("btnListen").onclick = () => { ensureAudio(); beep(1, true); setTimeout(()=>beep(2, true), 900); };
+
+// Ask before closing the page while a timer runs (the browser shows its own standard question).
+window.addEventListener("beforeunload", e=>{ if (S.running){ e.preventDefault(); e.returnValue = ""; return ""; } });
+try{ $("settingsPanel").open = store.get("setOpen", false); }catch(e){}
+$("settingsPanel").addEventListener("toggle", ()=>store.set("setOpen", $("settingsPanel").open));
+
+/* ---------- boot ---------- */
+if (S.running && S.endsAt && Date.now() >= S.endsAt){
+  // the page was closed while a phase ran out: close it quietly, keep the time up to its end
+  finishPhase(S.endsAt, true);
+}
+if (!S.running && S.remaining > dur(S.phase)) S.remaining = dur(S.phase);
+syncCfgInputs(); render(); renderLog();
+setInterval(tick, 500);
+initPlatform().then(loadTasks);
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
+</body></html>

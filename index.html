@@ -87,6 +87,15 @@ input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(
 .task .acts{display:flex;gap:6px;align-items:center}
 .task .acts button{padding:5px 10px;font-size:13px}
 .task .err{grid-column:1/-1;font-size:12px;color:var(--danger)}
+.task .exp{padding:5px 8px;min-width:30px}
+.task .details{grid-column:1/-1;cursor:default;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.task .desc{font-size:13.5px;white-space:normal;overflow-wrap:anywhere;color:var(--fg)}
+.task .desc a,.task .tlink{color:var(--work)}
+.task .subs{display:flex;flex-direction:column;gap:4px}
+.task .sub{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.task .sub button{padding:0;width:20px;height:20px;flex:none;border-radius:50%;font-size:12px;line-height:18px}
+.task .sub.done span{text-decoration:line-through;color:var(--muted)}
+.task .dhint{font-size:12px;color:var(--muted)}
 .hint{font-size:13px;color:var(--muted)}
 .pick-me .panel-head h2{color:var(--work)}
 .pick-me .task{animation:nudge 1.2s ease-out 1}
@@ -600,6 +609,54 @@ function dueLabel(due){
   if (d < today) return '<span class="overdue">прострочено '+esc(d.slice(8,10)+"."+d.slice(5,7))+'</span>';
   return due.length > 10 ? "о "+esc(due.slice(11,16)) : "сьогодні";
 }
+/* ---------- task details: description + subtasks ---------- */
+const expanded = new Set(), SUBS = {};   // SUBS[id] = {state:"loading"|"ok"|"err", items:[{id,name,done}]}
+function mdLite(txt){
+  let h = esc(txt);
+  h = h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  h = h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  h = h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  return h.replace(/\n/g, "<br>");
+}
+function detailsHtml(t){
+  const sub = SUBS[t.id];
+  let subs;
+  if (!sub || sub.state==="loading") subs = '<div class="dhint">Завантажую підзадачі…</div>';
+  else if (sub.state==="err") subs = '<div class="dhint">Не вдалося завантажити підзадачі.</div>';
+  else if (!sub.items.length) subs = '<div class="dhint">Підзадач немає.</div>';
+  else subs = '<div class="subs">'+sub.items.map(x=>'<div class="sub'+(x.done?" done":"")+'">'+
+      '<button data-sub="'+x.id+'" data-parent="'+t.id+'" '+(x.done||x.busy?"disabled":"")+' title="Закрити підзадачу в Todoist">'+(x.done?"✓":"")+'</button>'+
+      '<span>'+esc(x.name)+'</span></div>').join("")+'</div>';
+  return '<div class="details">'+
+    (t.description ? '<div class="desc">'+mdLite(t.description)+'</div>' : '<div class="dhint">Опису немає.</div>')+
+    subs+'<a class="tlink" href="https://app.todoist.com/app/task/'+encodeURIComponent(t.id)+'" target="_blank" rel="noopener">Відкрити в Todoist ↗</a></div>';
+}
+async function fetchSubtasks(id){
+  if (mode==="connector"){
+    const r = await mcp.callTool(TODOIST, "find-tasks", {parentId:id, limit:100}, {cache:false});
+    let p = r.payload; if (typeof p==="string"){ try{ p = JSON.parse(p); }catch(e){ p = {}; } }
+    return (p.tasks||[]).map(x=>({id:String(x.id), name:x.content, order:x.childOrder||0}));
+  }
+  const u = new URL("https://api.todoist.com/api/v1/tasks"); u.searchParams.set("parent_id", id); u.searchParams.set("limit","200");
+  const res = await fetch(u, {headers:{Authorization:"Bearer "+store.get("token","")}});
+  if (!res.ok) throw {code:"http"};
+  const j = await res.json();
+  return (j.results||[]).map(x=>({id:String(x.id), name:x.content, order:x.child_order||0}));
+}
+async function toggleDetails(id){
+  if (expanded.has(id)){ expanded.delete(id); renderTasks(); return; }
+  expanded.add(id); SUBS[id] = {state:"loading", items:[]}; renderTasks();
+  try{ const items = await fetchSubtasks(id); items.sort((a,b)=>a.order-b.order); SUBS[id] = {state:"ok", items}; }
+  catch(e){ SUBS[id] = {state:"err", items:[]}; }
+  renderTasks();
+}
+async function closeSubtask(pid, sid){
+  const x = SUBS[pid] && SUBS[pid].items.find(i=>i.id===sid); if (!x) return;
+  x.busy = true; renderTasks();
+  try{ await completeTodoist(sid); x.done = true; TASKS = TASKS.filter(t=>t.id!==sid); }
+  catch(e){ rowErr[pid] = "Не вдалося закрити підзадачу в Todoist."; }
+  x.busy = false; renderTasks();
+}
 function renderTasks(){
   const box = $("taskGroups");
   const sorted = TASKS.slice().sort((a,b)=> a.priority.localeCompare(b.priority) || (a.due||"9").localeCompare(b.due||"9"));
@@ -612,9 +669,11 @@ function renderTasks(){
         const acts = confirmId===t.id
           ? '<span class="hint">Закрити в Todoist?</span><button data-yes="'+t.id+'">Так</button><button data-no="1">Ні</button>'
           : '<button data-done="'+t.id+'" title="Позначити виконаною в Todoist">✓ Готово</button>';
+        const open = expanded.has(t.id);
+        const expBtn = '<button class="exp" data-exp="'+t.id+'" aria-expanded="'+open+'" title="Опис і підзадачі">'+(open?"▾":"▸")+'</button>';
         return '<div class="task'+(active?" active":"")+'" tabindex="0" role="button" data-pick="'+t.id+'" style="--pc:var('+col+')">'+
           '<div><div class="t-name">'+esc(t.name)+'</div><div class="t-meta"><span>'+meta+'</span></div></div>'+
-          '<div class="acts">'+acts+'</div>'+(rowErr[t.id]?'<div class="err">'+esc(rowErr[t.id])+'</div>':"")+'</div>';
+          '<div class="acts">'+expBtn+acts+'</div>'+(rowErr[t.id]?'<div class="err">'+esc(rowErr[t.id])+'</div>':"")+(open?detailsHtml(t):"")+'</div>';
       }).join("")+'</div>';
   }).join("");
 }
@@ -676,11 +735,14 @@ $("taskGroups").addEventListener("click", e=>{
   const b = e.target.closest("button");
   if (b){
     e.stopPropagation();
-    if (b.dataset.done){ confirmId = b.dataset.done; renderTasks(); }
+    if (b.dataset.exp){ toggleDetails(b.dataset.exp); }
+    else if (b.dataset.sub){ closeSubtask(b.dataset.parent, b.dataset.sub); }
+    else if (b.dataset.done){ confirmId = b.dataset.done; renderTasks(); }
     else if (b.dataset.yes){ completeTask(b.dataset.yes); }
     else if (b.dataset.no){ confirmId = null; renderTasks(); }
     return;
   }
+  if (e.target.closest(".details")) return;
   const row = e.target.closest("[data-pick]");
   if (row){ const t = TASKS.find(x=>x.id===row.dataset.pick); if (t) selectTask(S.task && S.task.id===t.id ? S.task : t); }
 });

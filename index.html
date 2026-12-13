@@ -84,6 +84,12 @@ input,textarea,select{font:inherit;color:inherit;background:var(--surface);borde
 .current .meta{font-size:13px;color:var(--muted);margin-top:4px}
 .controls{display:flex;flex-wrap:wrap;gap:8px}
 .primary{background:var(--accent,var(--work));border-color:var(--accent,var(--work));color:#fff;font-weight:600;min-width:120px}
+.sq{padding:0;width:40px;height:40px;display:inline-grid;place-items:center}
+.controls .primary{height:40px}
+button.link{border:0;background:transparent;padding:4px 0;color:var(--muted);font-size:13px}
+button.link:hover{color:var(--work);background:transparent}
+.task .acts .ok{padding:0;width:32px;height:30px;display:inline-grid;place-items:center}
+.task .acts .ok .icon{width:16px;height:16px}
 .primary:hover{background:var(--accent,var(--work));filter:brightness(1.08)}
 @media (prefers-color-scheme: dark){ .primary{color:#0F1614} }
 
@@ -210,6 +216,13 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
 </svg>
 
@@ -239,11 +252,10 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
           <div class="meta" id="curMeta"></div>
         </div>
         <div class="controls">
-          <button class="primary" id="btnStart">Старт</button>
-          <button id="btnSkip" title="Завершити цю фазу і перейти до наступної">Пропустити фазу</button>
-          <button id="btnReset">Скинути</button>
-          <button id="btnClearTask">Без задачі</button>
-          <button id="btnSound" aria-pressed="true">Звук увімк.</button>
+          <button class="primary ibtn" id="btnStart"><svg class="icon"><use href="#i-play"/></svg><span>Старт</span></button>
+          <button class="sq" id="btnSkip" title="Пропустити фазу" aria-label="Пропустити фазу"><svg class="icon"><use href="#i-skip"/></svg></button>
+          <button class="sq" id="btnReset" title="Скинути таймер" aria-label="Скинути таймер"><svg class="icon"><use href="#i-reset"/></svg></button>
+          <button class="sq" id="btnSound" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="icon"><use href="#i-vol"/></svg></button>
         </div>
       </div>
     </section>
@@ -255,6 +267,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
       </div>
       <div class="hint" id="tasksHint">Завантажую задачі…</div>
       <div id="taskGroups" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div><button class="link" id="btnClearTask">Працювати без задачі</button></div>
     </section>
   </div>
 
@@ -272,7 +285,6 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
     <section class="card" id="dropPanel" aria-label="Надіслати в Telegram">
       <div class="card-head">
         <h2><span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram</h2>
-        <span class="tg-to">Кому: <b>Собі</b></span>
       </div>
       <div class="tg-off" id="tgOff" hidden>
         <p class="note">Бот ще не підключений. Це займе дві хвилини.</p>
@@ -739,14 +751,14 @@ function renderClock(){
 function render(){
   $("focus").dataset.phase = S.phase;
   $("phaseLabel").textContent = PHASE_NAME[S.phase];
-  $("btnStart").textContent = S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт");
+  $("btnStart").innerHTML = '<svg class="icon"><use href="#i-'+(S.running?"pause":"play")+'"/></svg><span>'+(S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт"))+'</span>';
   const n = cfg.longEvery, done = S.workDone % n === 0 && S.phase==="long" ? n : S.workDone % n;
   $("dots").innerHTML = Array.from({length:n}, (_,i)=>'<i class="'+(i<done?"on":"")+'"></i>').join("");
   $("dots").title = "Помодоро в цьому циклі: "+done+" з "+n;
   const nm = $("curName");
   if (S.task){ nm.textContent = S.task.name; nm.classList.remove("empty"); }
   else { nm.textContent = S.phase==="work" ? "Обери задачу зі списку нижче" : "Відпочинок"; nm.classList.add("empty"); $("curMeta").textContent = S.phase==="work" && S.running ? "Час іде в «Без задачі»" : ""; }
-  $("btnClearTask").disabled = !S.task;
+  $("btnClearTask").hidden = !S.task;
   renderClock(); renderTasks();
 }
 const PR = [["p1","Пріоритет 1","--p1"],["p2","Пріоритет 2","--p2"],["p3","Пріоритет 3","--p3"],["p4","Без пріоритету","--p4"]];
@@ -816,7 +828,7 @@ function renderTasks(){
         const meta = [dueLabel(t.due), t.duration?("план "+esc(t.duration)):"", t.recurring?"повторювана":"", spent?("витрачено "+fmtDur(spent)):""].filter(Boolean).join("</span><span>");
         const acts = confirmId===t.id
           ? '<span class="hint">Закрити в Todoist?</span><button data-yes="'+t.id+'">Так</button><button data-no="1">Ні</button>'
-          : '<button data-done="'+t.id+'" title="Позначити виконаною в Todoist">✓ Готово</button>';
+          : '<button class="ok" data-done="'+t.id+'" title="Позначити виконаною в Todoist" aria-label="Готово"><svg class="icon"><use href="#i-check"/></svg></button>';
         const open = expanded.has(t.id);
         const expBtn = '<button class="exp" data-exp="'+t.id+'" aria-expanded="'+open+'" title="Опис і підзадачі">'+(open?"▾":"▸")+'</button>';
         return '<div class="task'+(active?" active":"")+'" tabindex="0" role="button" data-pick="'+t.id+'" style="--pc:var('+col+')">'+
@@ -853,7 +865,8 @@ function syncCfgInputs(){
   $("sWork").value = cfg.work; $("sShort").value = cfg.short; $("sLong").value = cfg.long; $("sEvery").value = cfg.longEvery;
   $("sAutoBreak").checked = cfg.autoBreak; $("sAutoWork").checked = cfg.autoWork; $("sSound").checked = cfg.sound;
   $("sVol").value = cfg.vol;
-  $("btnSound").textContent = cfg.sound ? "Звук увімк." : "Без звуку";
+  $("btnSound").innerHTML = '<svg class="icon"><use href="#i-'+(cfg.sound?"vol":"mute")+'"/></svg>';
+  $("btnSound").title = cfg.sound ? "Звук увімкнено (натисни, щоб вимкнути)" : "Звук вимкнено (натисни, щоб увімкнути)";
   $("btnSound").setAttribute("aria-pressed", String(cfg.sound));
   $("sumInfo").textContent = cfg.work+" / "+cfg.short+" / "+cfg.long+" хв";
 }

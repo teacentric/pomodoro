@@ -1,285 +1,368 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Фокус-помодоро</title>
-<meta name="theme-color" content="#0f6b5c">
+<meta name="theme-color" content="#0E725B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one focus column on top (timer + current task), then tasks and today's log side by side, settings at the bottom. */
+/* Layout: top bar; left column (timer + current task, Todoist tasks), right column (today's stats, Telegram).
+   Settings open in a dialog; short messages appear as toasts in the corner. */
 :root{
-  --bg:#f3f5f4; --surface:#ffffff; --surface-2:#e9edeb; --line:#d6ddd9;
-  --fg:#17201c; --muted:#5d6b64;
-  --work:#0f6b5c; --work-soft:#d7ece7;
-  --rest:#b86a12; --rest-soft:#f6e6cf;
-  --p1:#d1453b; --p2:#eb8909; --p3:#246fe0; --p4:#8a948f;
-  --danger:#b3261e;
-  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --bg:#F4F6F4; --surface:#FFFFFF; --surface-2:#EEF2EF; --line:#DFE6E2;
+  --fg:#192F2C; --muted:#627470;
+  --work:#0E725B; --work-soft:#E8F6EF;
+  --rest:#1E7F95; --rest-soft:#E3F3F6;
+  --long:#3F5F8F; --long-soft:#E7EDF6;
+  --p1:#D75145; --p2:#E69C32; --p3:#4688CB; --p4:#9AA7A2;
+  --tg:#279DD8; --danger:#B3261E;
+  --font-body:"Inter","Segoe UI",Arial,sans-serif;
+  --r-card:18px; --r-btn:10px;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111614; --surface:#19201d; --surface-2:#222b27; --line:#2f3a35;
-  --fg:#e6ece9; --muted:#97a59e;
-  --work:#4cc2a9; --work-soft:#173a32;
-  --rest:#f0a24a; --rest-soft:#3d2c16;
-  --p1:#ff6b60; --p2:#ffa53a; --p3:#6aa3ff; --p4:#8f9a95; --danger:#ff7a70;
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1614; --surface:#17201D; --surface-2:#202B27; --line:#2C3833;
+  --fg:#E4ECE8; --muted:#98A8A1;
+  --work:#5CC9A7; --work-soft:#173A31;
+  --rest:#5BC0D6; --rest-soft:#16343B;
+  --long:#8FA8D6; --long-soft:#1F2A3D;
+  --p1:#FF7A6E; --p2:#FFB14A; --p3:#78ACEB; --p4:#8F9A95; --tg:#4AB3E8; --danger:#FF8A80;
   color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#111614; --surface:#19201d; --surface-2:#222b27; --line:#2f3a35;
-  --fg:#e6ece9; --muted:#97a59e;
-  --work:#4cc2a9; --work-soft:#173a32;
-  --rest:#f0a24a; --rest-soft:#3d2c16;
-  --p1:#ff6b60; --p2:#ffa53a; --p3:#6aa3ff; --p4:#8f9a95; --danger:#ff7a70;
-  color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
-.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-h1,h2{margin:0;font-weight:600;text-wrap:balance}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h2{font-size:19px;font-weight:600}
+h3{font-size:15px;font-weight:600}
+button{font:inherit;font-size:14px;font-weight:500;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-btn);padding:8px 14px}
 button:hover{background:var(--surface-2)}
-button:focus-visible,input:focus-visible,.task:focus-visible{outline:2px solid var(--accent,var(--work));outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.task:focus-visible{outline:2px solid var(--accent,var(--work));outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
-input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+input,textarea,select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.num{font-variant-numeric:tabular-nums}
+.icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ibtn{display:inline-flex;align-items:center;gap:8px}
+.hint{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0;max-width:70ch}
+.note code{font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px}
 
-/* Focus panel */
-.focus{--accent:var(--work);--accent-soft:var(--work-soft);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;
-  display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
-.focus[data-phase="short"],.focus[data-phase="long"]{--accent:var(--rest);--accent-soft:var(--rest-soft)}
+/* Top bar */
+.topbar{max-width:1320px;margin:0 auto 20px;display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:var(--work);color:#fff;display:grid;place-items:center}
+.brand .logo .icon{width:20px;height:20px}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.today{font-size:13px;color:var(--muted)}
+.topbar .spacer{flex:1}
+
+/* Two columns: 2/3 + 1/3 */
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card-head h2{display:flex;align-items:center;gap:10px}
+@media (max-width:900px){ .shell{grid-template-columns:minmax(0,1fr)} }
+
+/* Timer card (visual redesign comes in stage 3; here only the new palette and type) */
+.focus{--accent:var(--work);--accent-soft:var(--work-soft);display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.focus[data-phase="short"]{--accent:var(--rest);--accent-soft:var(--rest-soft)}
+.focus[data-phase="long"]{--accent:var(--long);--accent-soft:var(--long-soft)}
 .ring{position:relative;width:220px;height:220px;max-width:100%}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .track{stroke:var(--surface-2)}
 .ring .prog{stroke:var(--accent);transition:stroke-dashoffset .3s linear}
 .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.time{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:48px;font-weight:600;letter-spacing:-.02em}
-.phase{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:600}
+.time{font-variant-numeric:tabular-nums;font-size:56px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.phase{font-size:14px;color:var(--accent);font-weight:600}
 .dots{display:flex;gap:6px;margin-top:6px}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
 .side{display:flex;flex-direction:column;gap:14px;min-width:0}
-.current{background:var(--accent-soft);border-radius:10px;padding:12px 14px;min-width:0}
-.current .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.current .name{font-size:19px;font-weight:600;overflow-wrap:anywhere}
-.current .name.empty{color:var(--muted);font-weight:500}
-.current .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.current .label{font-size:12px;font-weight:600;color:var(--muted)}
+.current .name{font-size:24px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;margin-top:2px}
+.current .name.empty{color:var(--muted);font-weight:500;font-size:19px}
+.current .meta{font-size:13px;color:var(--muted);margin-top:4px}
 .controls{display:flex;flex-wrap:wrap;gap:8px}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600;min-width:120px}
-.primary:hover{background:var(--accent);filter:brightness(1.08)}
-.status{font-size:13px;color:var(--muted)}
-.banner{border-radius:10px;padding:10px 14px;background:var(--accent-soft);border:1px solid var(--accent);font-weight:500}
+.primary{background:var(--accent,var(--work));border-color:var(--accent,var(--work));color:#fff;font-weight:600;min-width:120px}
+.sq{padding:0;width:40px;height:40px;display:inline-grid;place-items:center}
+.controls .primary{height:40px}
+button.link{border:0;background:transparent;padding:4px 0;color:var(--muted);font-size:13px}
+button.link:hover{color:var(--work);background:transparent}
+.task .acts .ok{padding:0;width:32px;height:30px;display:inline-grid;place-items:center}
+.task .acts .ok .icon{width:16px;height:16px}
+.primary:hover{background:var(--accent,var(--work));filter:brightness(1.08)}
+@media (prefers-color-scheme: dark){ .primary{color:#0F1614} }
 
-/* Columns */
-.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+/* Tasks (compact rows come in stage 2) */
 .group{display:flex;flex-direction:column;gap:6px}
-.group-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
-.flag{width:10px;height:10px;border-radius:2px;display:inline-block}
-.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:8px;background:var(--surface);cursor:pointer}
+.group-title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.flag{width:10px;height:10px;border-radius:50%;display:inline-block}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:10px;background:var(--surface);cursor:pointer}
 .task:hover{background:var(--surface-2)}
 .task.active{background:var(--work-soft);border-color:var(--work);border-left-color:var(--pc)}
 .task .t-name{font-weight:500;overflow-wrap:anywhere}
-.task .t-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.task.active .t-name{font-weight:600}
+.task .t-meta{font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 .task .overdue{color:var(--danger)}
 .task .acts{display:flex;gap:6px;align-items:center}
 .task .acts button{padding:5px 10px;font-size:13px}
 .task .err{grid-column:1/-1;font-size:12px;color:var(--danger)}
 .task .exp{padding:5px 8px;min-width:30px}
 .task .details{grid-column:1/-1;cursor:default;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.task .desc{font-size:13.5px;white-space:normal;overflow-wrap:anywhere;color:var(--fg)}
+.task .desc{font-size:13.5px;overflow-wrap:anywhere}
 .task .desc a,.task .tlink{color:var(--work)}
 .task .subs{display:flex;flex-direction:column;gap:4px}
 .task .sub{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
 .task .sub button{padding:0;width:20px;height:20px;flex:none;border-radius:50%;font-size:12px;line-height:18px}
 .task .sub.done span{text-decoration:line-through;color:var(--muted)}
 .task .dhint{font-size:12px;color:var(--muted)}
-.hint{font-size:13px;color:var(--muted)}
-.pick-me .panel-head h2{color:var(--work)}
+.pick-me .card-head h2{color:var(--work)}
 .pick-me .task{animation:nudge 1.2s ease-out 1}
 @keyframes nudge{0%{box-shadow:0 0 0 0 var(--work)}100%{box-shadow:0 0 0 6px transparent}}
 @media (prefers-reduced-motion:reduce){.pick-me .task{animation:none}.ring .prog{transition:none}}
 
-.totals{display:flex;gap:18px;flex-wrap:wrap}
+/* Today */
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .totals div{display:flex;flex-direction:column}
-.totals b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:22px}
-.totals span{font-size:12px;color:var(--muted)}
-.logrow{display:flex;flex-direction:column;gap:4px}
+.totals div+div{border-left:1px solid var(--line);padding-left:12px}
+.totals b{font-variant-numeric:tabular-nums;font-size:25px;font-weight:700}
+.totals span{font-size:12.5px;color:var(--muted)}
+.logrow{display:flex;flex-direction:column;gap:4px;font-size:13.5px}
 .logrow .top{display:flex;justify-content:space-between;gap:10px}
 .logrow .top span:first-child{overflow-wrap:anywhere;min-width:0}
 .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--work)}
 .done-mark{color:var(--work);font-size:12px;font-weight:600}
 
-details.panel summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.sum-info{margin-left:auto;font-weight:400;color:var(--muted);font-size:13px;font-family:var(--font-num)}
-.setup{display:flex;flex-direction:column;gap:14px;margin-top:6px}
-.sub{border-top:1px solid var(--line);padding-top:14px}
-details.panel{padding-block:14px}
-details.panel summary::-webkit-details-marker{display:none}
-details.panel summary::before{content:"▸ ";color:var(--muted)}
-details[open].panel summary::before{content:"▾ "}
-.durs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px 32px;max-width:760px}
-.durs label{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;align-items:center;gap:8px}
-.durs .unit{font-size:13px;color:var(--muted)}
-.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.step button{border:0;border-radius:0;padding:6px 11px;background:var(--surface-2)}
-.step input{width:52px;border:0;border-radius:0;text-align:center;font-family:var(--font-num);-moz-appearance:textfield}
-.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 20px;border-top:1px solid var(--line);padding-top:14px}
-.sw{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.sw input{appearance:none;-webkit-appearance:none;flex:none;width:38px;height:22px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);position:relative;cursor:pointer;margin:1px 0 0;padding:0;transition:background .15s}
-.sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
-.sw input:checked{background:var(--work);border-color:var(--work)}
-.sw input:checked::after{transform:translateX(16px);background:var(--surface)}
-.sw span{display:flex;flex-direction:column}
-.sw small{color:var(--muted);font-size:12.5px}
-.vol{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.vol input{flex:1;min-width:100px;accent-color:var(--work)}
-.token-row{display:flex;gap:8px;flex-wrap:wrap}
-.token-row input{flex:1;min-width:0}
-.note{font-size:13px;color:var(--muted);max-width:70ch}
-.note code{font-family:var(--font-num);font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px}
+/* Telegram */
+.tg-logo{width:28px;height:28px;border-radius:50%;background:var(--tg);color:#fff;display:grid;place-items:center}
+.tg-logo svg{width:15px;height:15px;fill:#fff;stroke:none;margin-left:-1px}
+.tg-to{font-size:13px;color:var(--muted)}
+.composer{border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;transition:border-color .15s,background .15s}
+.composer:focus-within{border-color:var(--work)}
+.composer.over{border-color:var(--tg);background:var(--rest-soft)}
+.composer textarea{border:0;background:transparent;resize:vertical;min-height:86px;padding:12px 12px 4px;outline:none}
+.composer .bar2{display:flex;align-items:center;gap:8px;padding:6px 8px 8px}
+.composer .attach{border:0;background:transparent;padding:6px;border-radius:8px;color:var(--muted)}
+.composer .attach:hover{background:var(--surface-2);color:var(--fg)}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 6px}
+.file .thumb{width:44px;height:44px;border-radius:7px;background:var(--surface-2);overflow:hidden;display:grid;place-items:center;color:var(--muted)}
+.file .thumb img{width:100%;height:100%;object-fit:cover}
+.file .fn{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .fs{font-size:12px;color:var(--muted)}
+.file .x{border:0;background:transparent;padding:6px;color:var(--muted)}
+.tg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tg-row .grow{flex:1}
+.check{display:flex;gap:7px;align-items:center;font-size:13.5px;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--work);width:16px;height:16px;margin:0}
+.tg-send{--accent:var(--work)}
+.tg-off{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 
-/* Drop panel ("Передати"): a side column on wide screens, below the main column otherwise. */
-.shell{display:grid;grid-template-columns:minmax(0,1040px);justify-content:center;gap:20px;align-items:start}
-.shell>.wrap{max-width:none;margin:0;width:100%}
-@media (min-width:1380px){
-  .shell{grid-template-columns:minmax(0,1040px) minmax(340px,520px)}
-  .drop-panel{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
-}
-.dropzone{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.dropzone:hover,.dropzone:focus-visible{border-color:var(--work);outline:none}
-.dropzone.over{border-color:var(--work);background:var(--work-soft);color:var(--fg)}
-.dropzone b{color:var(--fg);font-weight:600}
-.dz-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.dz-item{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center;padding:4px}
-.dz-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dz-item .fname{overflow-wrap:anywhere;color:var(--fg)}
-.dz-item .x{position:absolute;top:4px;right:4px;padding:0;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:20px;z-index:1}
-.drop-panel textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:70px;width:100%}
-.dz-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dz-row .grow{flex:1}
-.dz-check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
-.dz-sent{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
-.dz-sent .ok{color:var(--work)}
-.dz-sent .bad{color:var(--danger)}
-.dz-setup{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+/* Settings dialog */
+dialog.settings{border:1px solid var(--line);border-radius:var(--r-card);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--surface);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.18)}
+dialog.settings::backdrop{background:rgba(16,30,27,.35)}
+.dlg-head{position:sticky;top:0;z-index:1;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dlg-head h2{font-size:19px}
+.dlg-head button{border:0;padding:6px;background:transparent}
+.dlg-body{padding:6px 22px 22px;display:flex;flex-direction:column}
+.sec{border-bottom:1px solid var(--line);padding:4px 0}
+.sec:last-child{border-bottom:0}
+.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:600}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.sec[open]>summary::before{transform:rotate(45deg)}
+.sec>summary .st{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--muted)}
+.sec .in{display:flex;flex-direction:column;gap:12px;padding:0 0 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.row>span{font-size:14.5px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{border:0;border-radius:0;padding:6px 12px;background:var(--surface-2)}
+.step input{width:56px;border:0;border-radius:0;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.row input[type=checkbox]{accent-color:var(--work);width:18px;height:18px;margin:0}
+.row input[type=range]{accent-color:var(--work);flex:1;max-width:220px}
+.token-row{display:flex;gap:8px}
+.token-row input{flex:1;min-width:0}
+.status{font-size:13px;color:var(--muted)}
+.status.ok{color:var(--work)}
+.status.bad{color:var(--danger)}
+.how{font-size:13px;color:var(--muted)}
+.how summary{cursor:pointer;color:var(--fg)}
+.how ol{margin:6px 0 0;padding-left:20px}
+
+/* Toasts */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;max-width:min(420px,calc(100vw - 32px))}
+.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 12px 10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:tin .18s ease-out}
+.toast.bad{background:var(--danger);color:#fff}
+.toast button{border:0;background:transparent;color:inherit;padding:0 2px;opacity:.8;font-size:16px;line-height:1}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
 
 @media (max-width:760px){
-  .focus{grid-template-columns:1fr;justify-items:center;padding:18px}
+  .focus{grid-template-columns:1fr;justify-items:center}
   .side{width:100%}
-  .cols{grid-template-columns:1fr}
-  .time{font-size:42px}
+  .time{font-size:48px}
+  .today{display:none}
 }
 </style>
 </head><body>
 
-<div class="shell">
-<div class="wrap">
-  <details class="panel" id="settingsPanel">
-    <summary><span>Налаштування</span><span class="sum-info" id="sumInfo"></span></summary>
-    <div class="setup" id="setupPanel">
-    <div class="durs">
-      <label for="sWork"><span>Робота</span><span class="step"><button data-step="sWork,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sWork" min="1" max="180"><button data-step="sWork,5" aria-label="Більше на 5 хв">+</button></span><span class="unit">хв</span></label>
-      <label for="sShort"><span>Перерва</span><span class="step"><button data-step="sShort,-1" aria-label="Менше на 1 хв">−</button><input type="number" id="sShort" min="1" max="60"><button data-step="sShort,1" aria-label="Більше на 1 хв">+</button></span><span class="unit">хв</span></label>
-      <label for="sLong"><span>Довга перерва</span><span class="step"><button data-step="sLong,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sLong" min="1" max="90"><button data-step="sLong,5" aria-label="Більше на 5 хв">+</button></span><span class="unit">хв</span></label>
-      <label for="sEvery"><span>Довга перерва після</span><span class="step"><button data-step="sEvery,-1" aria-label="Менше">−</button><input type="number" id="sEvery" min="2" max="12"><button data-step="sEvery,1" aria-label="Більше">+</button></span><span class="unit">помодоро</span></label>
-    </div>
-    <p class="note">Зміна тривалості діє одразу, навіть посеред фази: таймер просто подовжиться або скоротиться.</p>
-    <div class="switches">
-      <label class="sw" for="sAutoBreak"><input type="checkbox" id="sAutoBreak"><span><b>Перерва починається сама</b><small>Вимкнено: після помодоро таймер зупиняється й чекає на «Старт».</small></span></label>
-      <label class="sw" for="sAutoWork"><input type="checkbox" id="sAutoWork"><span><b>Нова помодоро починається сама</b><small>Вимкнено: після перерви таймер чекає на «Старт».</small></span></label>
-      <label class="sw" for="sSound"><input type="checkbox" id="sSound"><span><b>Звук</b><small>Тихий біп у кінці фази, подвійний на початку наступної.</small></span></label>
-      <div class="vol"><label for="sVol">Гучність</label><input type="range" id="sVol" min="0.1" max="1" step="0.1"><button id="btnListen">Послухати</button></div>
-    </div>
-    <h2 class="sub">Сповіщення</h2>
-    <div class="controls"><button id="btnNotif">Увімкнути сповіщення Chrome</button><button id="btnTest">Перевірити сигнал</button></div>
-    <div id="tokenBox" hidden style="display:flex;flex-direction:column;gap:8px">
-      <h2>Todoist API-токен</h2>
-      <p class="note">Ця копія відкрита поза claude.ai, тому їй потрібен твій токен. Візьми його в Todoist: Налаштування → Інтеграції → Для розробників. Токен зберігається лише в цьому браузері.</p>
-      <div class="token-row"><input type="password" id="sToken" placeholder="Встав токен" autocomplete="off"><button id="btnToken">Зберегти</button></div>
-    </div>
-    <p class="note" id="modeNote"></p>
-    </div>
-  </details>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
+</svg>
 
-  <section class="focus" id="focus" data-phase="work">
-    <div class="ring" aria-hidden="true">
-      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="8"/>
-        <circle class="prog" id="prog" cx="60" cy="60" r="54" fill="none" stroke-width="8" stroke-linecap="round"/></svg>
-      <div class="center">
-        <div class="phase" id="phaseLabel">Робота</div>
-        <div class="time" id="time">45:00</div>
-        <div class="dots" id="dots"></div>
-      </div>
-    </div>
-    <div class="side">
-      <div class="current">
-        <div class="label">Зараз працюю над</div>
-        <div class="name empty" id="curName">Обери задачу зі списку нижче</div>
-        <div class="meta" id="curMeta"></div>
-      </div>
-      <div class="controls">
-        <button class="primary" id="btnStart">Старт</button>
-        <button id="btnSkip" title="Завершити цю фазу і перейти до наступної">Пропустити фазу</button>
-        <button id="btnReset">Скинути</button>
-        <button id="btnClearTask">Без задачі</button>
-        <button id="btnSound" aria-pressed="true">Звук увімк.</button>
-      </div>
-      <div class="banner" id="banner" hidden></div>
-      <div class="status" id="notifStatus"></div>
-    </div>
-  </section>
+<header class="topbar">
+  <div class="brand"><span class="logo"><svg class="icon"><use href="#i-timer"/></svg></span><h1>Фокус-помодоро</h1></div>
+  <span class="today" id="todayLabel"></span>
+  <span class="spacer"></span>
+  <button class="ibtn" id="btnSettings"><svg class="icon"><use href="#i-sliders"/></svg>Налаштування</button>
+</header>
 
-  <div class="cols">
-    <section class="panel" id="tasksPanel">
-      <div class="panel-head">
+<main class="shell">
+  <div class="col">
+    <section class="card focus" id="focus" data-phase="work">
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="8"/>
+          <circle class="prog" id="prog" cx="60" cy="60" r="54" fill="none" stroke-width="8" stroke-linecap="round"/></svg>
+        <div class="center">
+          <div class="phase" id="phaseLabel">Робота</div>
+          <div class="time" id="time">45:00</div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="current">
+          <div class="label">Поточна задача</div>
+          <div class="name empty" id="curName">Обери задачу зі списку нижче</div>
+          <div class="meta" id="curMeta"></div>
+        </div>
+        <div class="controls">
+          <button class="primary ibtn" id="btnStart"><svg class="icon"><use href="#i-play"/></svg><span>Старт</span></button>
+          <button class="sq" id="btnSkip" title="Пропустити фазу" aria-label="Пропустити фазу"><svg class="icon"><use href="#i-skip"/></svg></button>
+          <button class="sq" id="btnReset" title="Скинути таймер" aria-label="Скинути таймер"><svg class="icon"><use href="#i-reset"/></svg></button>
+          <button class="sq" id="btnSound" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="icon"><use href="#i-vol"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="tasksPanel">
+      <div class="card-head">
         <h2>Задачі на сьогодні</h2>
-        <button id="btnReload">Оновити з Todoist</button>
+        <button class="ibtn" id="btnReload" title="Оновити з Todoist"><svg class="icon"><use href="#i-refresh"/></svg>Оновити</button>
       </div>
       <div class="hint" id="tasksHint">Завантажую задачі…</div>
       <div id="taskGroups" style="display:flex;flex-direction:column;gap:14px"></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head"><h2>Сьогодні</h2><span class="hint" id="syncNote"></span></div>
-      <div class="totals">
-        <div><b id="totFocus">0:00</b><span>годин фокусу</span></div>
-        <div><b id="totPomos">0</b><span>помодоро</span></div>
-        <div><b id="totTasks">0</b><span>задач закрито</span></div>
-      </div>
-      <div id="logList" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div><button class="link" id="btnClearTask">Працювати без задачі</button></div>
     </section>
   </div>
 
-</div>
+  <div class="col">
+    <section class="card">
+      <div class="card-head"><h2>Сьогодні</h2></div>
+      <div class="totals">
+        <div><b id="totFocus">0:00</b><span>Фокус, год</span></div>
+        <div><b id="totPomos">0</b><span>Помодоро</span></div>
+        <div><b id="totTasks">0</b><span>Закрито</span></div>
+      </div>
+      <div id="logList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
 
-  <aside class="panel drop-panel" id="dropPanel" aria-label="Передати в Telegram">
-    <div class="panel-head"><h2>Передати в Telegram</h2><button id="dzSetupBtn" aria-expanded="false">Бот</button></div>
-    <div class="dz-setup" id="dzSetup" hidden>
-      <p class="note">1) У Telegram створи бота через <b>@BotFather</b> (/newbot) і напиши йому /start. 2) Встав сюди токен від BotFather. 3) Натисни «Знайти мій чат». Токен зберігається лише в цьому браузері.</p>
-      <div class="token-row"><input type="password" id="dzToken" placeholder="Токен бота" autocomplete="off"><button id="dzSave">Зберегти</button></div>
-      <div class="dz-row"><button id="dzFind">Знайти мій чат</button><button id="dzTest">Тест</button><span class="hint grow" id="dzSetupNote"></span></div>
-    </div>
-    <div class="dropzone" id="dz" tabindex="0" role="button" aria-label="Додати файли: вставити, перетягнути або вибрати">
-      <div><b>Ctrl+V</b> скріншот, перетягни файли сюди</div>
-      <div>або натисни, щоб вибрати</div>
-    </div>
-    <input type="file" id="dzFile" multiple hidden>
-    <div class="dz-items" id="dzItems"></div>
-    <textarea id="dzText" placeholder="Посилання, текст або підпис"></textarea>
-    <div class="dz-row">
-      <label class="dz-check" for="dzRaw"><input type="checkbox" id="dzRaw">Без стиснення (як файли)</label>
-      <span class="grow"></span>
-      <button id="dzClear">Очистити</button>
-      <button class="primary" id="dzSend" style="--accent:var(--work)">Надіслати</button>
-    </div>
-    <div class="dz-sent" id="dzLog" aria-live="polite"></div>
-  </aside>
-</div>
+    <section class="card" id="dropPanel" aria-label="Надіслати в Telegram">
+      <div class="card-head">
+        <h2><span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram</h2>
+      </div>
+      <div class="tg-off" id="tgOff" hidden>
+        <p class="note">Бот ще не підключений. Це займе дві хвилини.</p>
+        <button id="tgOpenSettings">Підключити бота</button>
+      </div>
+      <div class="composer" id="dz">
+        <textarea id="dzText" placeholder="Повідомлення або посилання…" aria-label="Текст повідомлення"></textarea>
+        <div class="bar2">
+          <button class="attach" id="dzAttach" title="Додати файли"><svg class="icon"><use href="#i-clip"/></svg></button>
+          <span class="hint">Перетягни файл або Ctrl+V</span>
+        </div>
+      </div>
+      <input type="file" id="dzFile" multiple hidden>
+      <div class="files" id="dzItems"></div>
+      <div class="tg-row">
+        <label class="check" for="dzRaw"><input type="checkbox" id="dzRaw">Без стиснення</label>
+        <span class="grow"></span>
+        <button class="primary tg-send ibtn" id="dzSend">Надіслати<svg class="icon"><use href="#i-send"/></svg></button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog class="settings" id="settingsDlg" aria-labelledby="setTitle">
+  <div class="dlg-head"><h2 id="setTitle">Налаштування</h2><button id="btnCloseSettings" aria-label="Закрити"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-body" id="setupPanel">
+    <details class="sec" id="secTimer" open>
+      <summary>Таймер<span class="st" id="sumInfo"></span></summary>
+      <div class="in">
+        <label class="row" for="sWork"><span>Робота, хв</span><span class="step"><button data-step="sWork,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sWork" min="1" max="180"><button data-step="sWork,5" aria-label="Більше на 5 хв">+</button></span></label>
+        <label class="row" for="sShort"><span>Перерва, хв</span><span class="step"><button data-step="sShort,-1" aria-label="Менше на 1 хв">−</button><input type="number" id="sShort" min="1" max="60"><button data-step="sShort,1" aria-label="Більше на 1 хв">+</button></span></label>
+        <label class="row" for="sLong"><span>Довга перерва, хв</span><span class="step"><button data-step="sLong,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sLong" min="1" max="90"><button data-step="sLong,5" aria-label="Більше на 5 хв">+</button></span></label>
+        <label class="row" for="sEvery"><span>Довга перерва після, помодоро</span><span class="step"><button data-step="sEvery,-1" aria-label="Менше">−</button><input type="number" id="sEvery" min="2" max="12"><button data-step="sEvery,1" aria-label="Більше">+</button></span></label>
+        <p class="note">Зміни діють одразу, навіть посеред фази.</p>
+        <label class="row" for="sAutoBreak"><span>Перерва починається сама</span><input type="checkbox" id="sAutoBreak"></label>
+        <label class="row" for="sAutoWork"><span>Нова помодоро починається сама</span><input type="checkbox" id="sAutoWork"></label>
+        <div><button id="btnDefaults">Повернути стандартні</button></div>
+      </div>
+    </details>
+    <details class="sec" id="secSound">
+      <summary>Звук і сповіщення</summary>
+      <div class="in">
+        <label class="row" for="sSound"><span>Звуковий сигнал</span><input type="checkbox" id="sSound"></label>
+        <div class="row"><label for="sVol">Гучність</label><input type="range" id="sVol" min="0.1" max="1" step="0.1"><button id="btnListen">Послухати</button></div>
+        <div class="controls"><button id="btnNotif">Увімкнути сповіщення Chrome</button><button id="btnTest">Перевірити сигнал</button></div>
+        <div class="status" id="notifStatus"></div>
+      </div>
+    </details>
+    <details class="sec" id="secTodoist">
+      <summary>Todoist<span class="st" id="tdSum"></span></summary>
+      <div class="in">
+        <div id="tokenBox" hidden style="display:flex;flex-direction:column;gap:8px">
+          <p class="note">Токен візьми в Todoist: Налаштування → Інтеграції → Для розробників. Він зберігається лише в цьому браузері.</p>
+          <div class="token-row"><input type="password" id="sToken" placeholder="Todoist API-токен" autocomplete="off"><button id="btnToken">Зберегти</button></div>
+        </div>
+        <div class="status" id="tdStatus"></div>
+        <p class="note" id="modeNote"></p>
+        <div class="status" id="syncNote"></div>
+      </div>
+    </details>
+    <details class="sec" id="secTg">
+      <summary>Telegram<span class="st" id="tgSum"></span></summary>
+      <div class="in">
+        <div class="token-row"><input type="password" id="dzToken" placeholder="Токен бота від @BotFather" autocomplete="off"><button id="dzSave">Зберегти</button></div>
+        <div class="controls"><button id="dzFind">Знайти мій чат</button><button id="dzTest">Тестове повідомлення</button></div>
+        <div class="status" id="dzSetupNote"></div>
+        <details class="how"><summary>Як підключити бота</summary>
+          <ol><li>У Telegram відкрий <b>@BotFather</b>, надішли <code>/newbot</code> і придумай назву.</li>
+            <li>Скопіюй токен, який він дасть, і встав вище.</li>
+            <li>Відкрий свого нового бота й надішли йому <code>/start</code>.</li>
+            <li>Натисни «Знайти мій чат», потім «Тестове повідомлення».</li></ol>
+          Токен зберігається лише в цьому браузері.</details>
+      </div>
+    </details>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -297,7 +380,7 @@ const fmtDur = ms => { const m = Math.round(ms/60000); return m < 60 ? m+" хв"
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- settings & state ---------- */
-const DEF = {work:45, short:10, long:15, longEvery:4, autoBreak:true, autoWork:true, sound:true, vol:0.5};
+const DEF = {work:45, short:10, long:15, longEvery:4, autoBreak:true, autoWork:false, sound:true, vol:0.5};
 const cfg = Object.assign({}, DEF, store.get("cfg", {}));
 const PHASE_NAME = {work:"Робота", short:"Перерва", long:"Довга перерва"};
 const dur = p => (p==="work"?cfg.work : p==="short"?cfg.short : cfg.long)*60000;
@@ -369,7 +452,7 @@ async function completeTodoist(id){
 }
 function errText(e){
   const c = e && e.code;
-  if (c==="no_token") return "Встав Todoist-токен у налаштуваннях унизу, щоб підтягнути задачі.";
+  if (c==="no_token") return "Встав Todoist-токен у налаштуваннях, щоб підтягнути задачі.";
   if (c==="bad_token") return "Todoist не прийняв токен. Перевір його в налаштуваннях.";
   if (c==="needs_reauth") return "Підключення Todoist застаріло. Перепідключи його в claude.ai → Налаштування → Конектори.";
   if (c==="server_not_connected" || c==="selection_required") return "Todoist не підключено. Додай його в claude.ai → Налаштування → Конектори.";
@@ -389,10 +472,16 @@ async function loadTasks(){
     if (!TASKS.length) $("tasksHint").textContent = "На сьогодні задач немає.";
   }catch(e){
     $("tasksHint").hidden = false; $("tasksHint").textContent = errText(e);
-    if (e && e.code==="no_token") $("settingsPanel").open = true;
+    $("tdStatus").textContent = errText(e); $("tdStatus").className = "status bad"; $("tdSum").textContent = "не підключено";
+    if (e && e.code==="no_token") openSettings("secTodoist");
+    else toast(errText(e), "bad");
+    $("btnReload").disabled = false; renderTasks(); return false;
   }
+  $("tdStatus").textContent = "Підключено. Остання синхронізація о "+new Date().toTimeString().slice(0,5)+".";
+  $("tdStatus").className = "status ok"; $("tdSum").textContent = "підключено";
+  $("btnReload").title = "Оновити з Todoist · востаннє о "+new Date().toTimeString().slice(0,5);
   $("btnReload").disabled = false;
-  renderTasks();
+  renderTasks(); return true;
 }
 
 /* ---------- time tracking ---------- */
@@ -526,6 +615,7 @@ async function completeTask(id){
       $("tasksPanel").classList.add("pick-me");
       showBanner("«"+t.name+"» закрито. Обери наступну задачу — таймер іде далі.");
     }
+    if (!(S.task===null && $("tasksPanel").classList.contains("pick-me"))) toast("Задачу виконано: «"+t.name+"»");
     doneToday.push({id, name:t.name, at:Date.now()}); store.set("done_"+dayKey(), doneToday);
     TASKS = TASKS.filter(x=>x.id!==id);
     saveState(); render(); renderLog();
@@ -584,12 +674,32 @@ function renderNotif(msg){
   let p = "unsupported"; try{ if (notifSupported()) p = Notification.permission; }catch(e){}
   if (p==="granted") el.textContent = "Сповіщення Chrome увімкнені. Плюс звук і заголовок вкладки.";
   else if (p==="denied") el.textContent = (mode==="connector")
-    ? "Всередині claude.ai Chrome не дає системних сповіщень. Буде звук, банер і мигання вкладки. Для сповіщень відкрий окрему копію файлу (див. налаштування)."
+    ? "Всередині claude.ai Chrome не дає системних сповіщень. Буде звук, спливне повідомлення і мигання вкладки. Для сповіщень відкрий окрему копію файлу (див. налаштування)."
     : "Сповіщення заблоковані. Дозволь їх для цієї сторінки в налаштуваннях сайту Chrome (значок замка в адресному рядку).";
-  else el.textContent = "Сповіщення ще не дозволені. Налаштування → «Увімкнути сповіщення Chrome». Звук і банер працюють і так.";
+  else el.textContent = "Сповіщення ще не дозволені. Звук і спливні повідомлення працюють і так.";
 }
-function showBanner(t){ $("banner").textContent = t; $("banner").hidden = false; }
-function hideBanner(){ $("banner").hidden = true; }
+/* ---------- toasts & settings dialog ---------- */
+// kind: "ok" (fades after 4 s), "bad" (stays until closed); ms overrides the fade time.
+function toast(text, kind, ms){
+  const box = $("toasts"), el = document.createElement("div");
+  el.className = "toast"+(kind==="bad" ? " bad" : ""); el.setAttribute("role", kind==="bad" ? "alert" : "status");
+  const sp = document.createElement("span"); sp.textContent = text;
+  const x = document.createElement("button"); x.setAttribute("aria-label","Закрити"); x.textContent = "×"; x.onclick = () => el.remove();
+  el.append(sp, x); box.append(el);
+  while (box.children.length > 4) box.firstChild.remove();
+  if (kind!=="bad") setTimeout(()=>el.remove(), ms || 4000);
+  return el;
+}
+window.fpToast = toast;
+function showBanner(t){ toast(t, "ok", 8000); }
+function hideBanner(){}
+function openSettings(sec){
+  const d = $("settingsDlg");
+  if (sec && $(sec)) $(sec).open = true;
+  if (!d.open){ try{ d.showModal(); }catch(e){ d.setAttribute("open",""); } }
+  if (sec && $(sec)) setTimeout(()=>$(sec).scrollIntoView({block:"nearest"}), 0);
+}
+window.fpOpenSettings = openSettings;
 
 /* ---------- rendering ---------- */
 const CIRC = 2*Math.PI*54;
@@ -641,14 +751,14 @@ function renderClock(){
 function render(){
   $("focus").dataset.phase = S.phase;
   $("phaseLabel").textContent = PHASE_NAME[S.phase];
-  $("btnStart").textContent = S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт");
+  $("btnStart").innerHTML = '<svg class="icon"><use href="#i-'+(S.running?"pause":"play")+'"/></svg><span>'+(S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт"))+'</span>';
   const n = cfg.longEvery, done = S.workDone % n === 0 && S.phase==="long" ? n : S.workDone % n;
   $("dots").innerHTML = Array.from({length:n}, (_,i)=>'<i class="'+(i<done?"on":"")+'"></i>').join("");
   $("dots").title = "Помодоро в цьому циклі: "+done+" з "+n;
   const nm = $("curName");
   if (S.task){ nm.textContent = S.task.name; nm.classList.remove("empty"); }
   else { nm.textContent = S.phase==="work" ? "Обери задачу зі списку нижче" : "Відпочинок"; nm.classList.add("empty"); $("curMeta").textContent = S.phase==="work" && S.running ? "Час іде в «Без задачі»" : ""; }
-  $("btnClearTask").disabled = !S.task;
+  $("btnClearTask").hidden = !S.task;
   renderClock(); renderTasks();
 }
 const PR = [["p1","Пріоритет 1","--p1"],["p2","Пріоритет 2","--p2"],["p3","Пріоритет 3","--p3"],["p4","Без пріоритету","--p4"]];
@@ -718,7 +828,7 @@ function renderTasks(){
         const meta = [dueLabel(t.due), t.duration?("план "+esc(t.duration)):"", t.recurring?"повторювана":"", spent?("витрачено "+fmtDur(spent)):""].filter(Boolean).join("</span><span>");
         const acts = confirmId===t.id
           ? '<span class="hint">Закрити в Todoist?</span><button data-yes="'+t.id+'">Так</button><button data-no="1">Ні</button>'
-          : '<button data-done="'+t.id+'" title="Позначити виконаною в Todoist">✓ Готово</button>';
+          : '<button class="ok" data-done="'+t.id+'" title="Позначити виконаною в Todoist" aria-label="Готово"><svg class="icon"><use href="#i-check"/></svg></button>';
         const open = expanded.has(t.id);
         const expBtn = '<button class="exp" data-exp="'+t.id+'" aria-expanded="'+open+'" title="Опис і підзадачі">'+(open?"▾":"▸")+'</button>';
         return '<div class="task'+(active?" active":"")+'" tabindex="0" role="button" data-pick="'+t.id+'" style="--pc:var('+col+')">'+
@@ -742,7 +852,7 @@ function renderLog(){
   $("logList").innerHTML = rows.length ? rows.map(([id,v])=>
     '<div class="logrow"><div class="top"><span>'+esc(v.name)+(doneIds.has(id)?' <span class="done-mark">✓ закрито</span>':"")+'</span><span class="num">'+fmtDur(v.ms)+'</span></div>'+
     '<div class="bar"><i style="width:'+Math.max(3, v.ms/max*100).toFixed(1)+'%"></i></div></div>').join("")
-    : '<div class="hint">Тут з’явиться, скільки часу ти провів у кожній задачі. Обери задачу й натисни «Старт».</div>';
+    : "";
 }
 function renderMode(){
   $("tokenBox").hidden = mode!=="token";
@@ -755,10 +865,10 @@ function syncCfgInputs(){
   $("sWork").value = cfg.work; $("sShort").value = cfg.short; $("sLong").value = cfg.long; $("sEvery").value = cfg.longEvery;
   $("sAutoBreak").checked = cfg.autoBreak; $("sAutoWork").checked = cfg.autoWork; $("sSound").checked = cfg.sound;
   $("sVol").value = cfg.vol;
-  $("btnSound").textContent = cfg.sound ? "Звук увімк." : "Без звуку";
+  $("btnSound").innerHTML = '<svg class="icon"><use href="#i-'+(cfg.sound?"vol":"mute")+'"/></svg>';
+  $("btnSound").title = cfg.sound ? "Звук увімкнено (натисни, щоб вимкнути)" : "Звук вимкнено (натисни, щоб увімкнути)";
   $("btnSound").setAttribute("aria-pressed", String(cfg.sound));
-  $("sumInfo").textContent = cfg.work+" / "+cfg.short+" / "+cfg.long+" хв · автостарт "+
-    (cfg.autoBreak&&cfg.autoWork ? "увімк." : (!cfg.autoBreak&&!cfg.autoWork ? "вимк." : "частково"))+" · звук "+(cfg.sound?"увімк.":"вимк.");
+  $("sumInfo").textContent = cfg.work+" / "+cfg.short+" / "+cfg.long+" хв";
 }
 const PHASE_OF = {work:"work", short:"short", long:"long"};
 function applyCfg(k, v){
@@ -777,10 +887,10 @@ $("btnStart").onclick = () => S.running ? pause() : start();
 $("btnSkip").onclick = skip;
 $("btnReset").onclick = reset;
 $("btnClearTask").onclick = () => selectTask(null);
-$("btnReload").onclick = loadTasks;
+$("btnReload").onclick = async () => { if (await loadTasks()) toast("Задачі синхронізовано"); };
 $("btnNotif").onclick = askNotif;
 $("btnTest").onclick = () => { ensureAudio(); alertUser("Перевірка", "Так виглядатиме сигнал наприкінці фази."); };
-$("btnToken").onclick = () => { store.set("token", $("sToken").value.trim()); $("sToken").value = ""; loadTasks(); };
+$("btnToken").onclick = async () => { store.set("token", $("sToken").value.trim()); $("sToken").value = ""; if (await loadTasks()) toast("Токен збережено, задачі завантажено"); };
 $("taskGroups").addEventListener("click", e=>{
   const b = e.target.closest("button");
   if (b){
@@ -821,8 +931,15 @@ $("btnListen").onclick = () => { ensureAudio(); beep(1, true); setTimeout(()=>be
 
 // Ask before closing the page while a timer runs (the browser shows its own standard question).
 window.addEventListener("beforeunload", e=>{ if (S.running){ e.preventDefault(); e.returnValue = ""; return ""; } });
-try{ $("settingsPanel").open = store.get("setOpen", false); }catch(e){}
-$("settingsPanel").addEventListener("toggle", ()=>store.set("setOpen", $("settingsPanel").open));
+$("btnSettings").onclick = () => openSettings();
+$("btnCloseSettings").onclick = () => $("settingsDlg").close();
+$("settingsDlg").addEventListener("click", e=>{ if (e.target===$("settingsDlg")) $("settingsDlg").close(); });  // click on the backdrop
+$("btnDefaults").onclick = () => {
+  ["work","short","long","longEvery"].forEach(k=>applyCfg(k, DEF[k]));
+  cfg.autoBreak = DEF.autoBreak; cfg.autoWork = DEF.autoWork; store.set("cfg", cfg);
+  syncCfgInputs(); saveState(); render(); toast("Стандартні налаштування повернуто");
+};
+try{ $("todayLabel").textContent = new Date().toLocaleDateString("uk-UA", {weekday:"long", day:"numeric", month:"long"}); }catch(e){}
 
 /* ---------- boot ---------- */
 if (S.running && S.endsAt && Date.now() >= S.endsAt){
@@ -837,35 +954,36 @@ initPlatform().then(loadTasks);
 </script>
 
 <script>
-/* ---------- "Передати" panel: paste / drop files and text, send them to your own Telegram through your bot ---------- */
+/* ---------- Telegram: paste / drop files and text, send them to your own Telegram through your bot ---------- */
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
+const toast = (t,k,ms) => window.fpToast ? window.fpToast(t,k,ms) : null;
 const KEY = "fp_tg";
 let tg = {}; try{ tg = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){}
 const saveTg = () => { try{ localStorage.setItem(KEY, JSON.stringify(tg)); }catch(e){} };
+const ready = () => !!(tg.token && tg.chatId);
 const PHOTO_TYPES = ["image/png","image/jpeg","image/webp"];
 const PHOTO_MAX = 10*1024*1024, FILE_MAX = 50*1024*1024;
 const pad = n => String(n).padStart(2,"0");
-const hm = (d=new Date()) => pad(d.getHours())+":"+pad(d.getMinutes());
-let items = [];   // {id, file, url}
+const fmtSize = b => b < 1024 ? b+" Б" : b < 1048576 ? Math.round(b/1024)+" КБ" : (b/1048576).toFixed(1).replace(".",",")+" МБ";
+let items = [];   // {file, url}
 let busy = false;
 
-/* setup */
-function showSetup(open){
-  $("dzSetup").hidden = !open;
-  $("dzSetupBtn").setAttribute("aria-expanded", String(open));
-  setupNote();
+/* setup lives in the settings dialog */
+function setupNote(msg, cls){
+  const el = $("dzSetupNote");
+  el.textContent = msg || (!tg.token ? "Токен ще не збережено." : !tg.chatId ? "Токен збережено. Напиши боту /start і натисни «Знайти мій чат»." : "Підключено: чат "+(tg.chatName || tg.chatId)+".");
+  el.className = "status"+(cls ? " "+cls : (ready() && !msg ? " ok" : ""));
+  $("tgSum").textContent = ready() ? "підключено" : "не підключено";
+  $("tgOff").hidden = ready();
+  $("dzToken").placeholder = tg.token ? "Токен збережено (••••"+tg.token.slice(-4)+"). Встав новий, щоб замінити" : "Токен бота від @BotFather";
 }
-function setupNote(msg){
-  $("dzSetupNote").textContent = msg || (!tg.token ? "Токен ще не збережено." : !tg.chatId ? "Чат ще не знайдено." : "Готово: чат " + (tg.chatName || tg.chatId) + ".");
-  $("dzSetupBtn").textContent = tg.token && tg.chatId ? "Бот ✓" : "Налаштувати бота";
-}
-$("dzSetupBtn").onclick = () => showSetup($("dzSetup").hidden);
+$("tgOpenSettings").onclick = () => window.fpOpenSettings && window.fpOpenSettings("secTg");
 $("dzSave").onclick = () => {
   const v = $("dzToken").value.trim(); if (!v) return;
-  if (v !== tg.token){ tg = {token:v}; }
-  saveTg(); $("dzToken").value = ""; setupNote("Токен збережено. Тепер напиши боту /start і натисни «Знайти мій чат».");
+  if (v !== tg.token) tg = {token:v};
+  saveTg(); $("dzToken").value = ""; setupNote(); toast("Токен бота збережено");
 };
 async function api(method, body){
   if (!tg.token) throw new Error("немає токена бота");
@@ -882,58 +1000,62 @@ $("dzFind").onclick = async () => {
   try{
     const ups = await api("getUpdates", {limit:"100"});
     const m = ups.map(u => u.message || u.edited_message).filter(m => m && m.chat && m.chat.type==="private").pop();
-    if (!m){ setupNote("Не бачу повідомлень. Напиши боту /start і спробуй ще раз."); return; }
+    if (!m){ setupNote("Не бачу повідомлень. Напиши боту /start і спробуй ще раз.", "bad"); return; }
     tg.chatId = String(m.chat.id); tg.chatName = [m.chat.first_name, m.chat.last_name].filter(Boolean).join(" ") || m.chat.username || "";
-    saveTg(); setupNote();
-  }catch(e){ setupNote("Помилка: "+e.message); }
+    saveTg(); setupNote(); toast("Чат знайдено: "+(tg.chatName || tg.chatId));
+  }catch(e){ setupNote("Помилка: "+e.message, "bad"); }
 };
 $("dzTest").onclick = async () => {
-  try{ await api("sendMessage", {chat_id:tg.chatId||"", text:"✅ Панель «Передати» підключена"}); setupNote("Тест надіслано, перевір Telegram."); }
-  catch(e){ setupNote("Помилка: "+e.message); }
+  try{ await api("sendMessage", {chat_id:tg.chatId||"", text:"✅ Фокус-помодоро підключено"}); toast("Тестове повідомлення надіслано"); }
+  catch(e){ setupNote("Помилка: "+e.message, "bad"); }
 };
 
-/* collecting items */
+/* attachments */
 function addFiles(list){
   for (const f0 of list){
     let f = f0;
     if (!f || !f.size) continue;
-    if (f.size > FILE_MAX){ log("bad", f.name+": понад 50 МБ, бот такий файл не надішле"); continue; }
+    if (f.size > FILE_MAX){ toast(f.name+": понад 50 МБ, бот такий файл не надішле", "bad"); continue; }
     if (!f.name || f.name==="image.png"){
-      const ext = (f.type.split("/")[1]||"png").replace("jpeg","jpg");
-      const d = new Date();
+      const ext = (f.type.split("/")[1]||"png").replace("jpeg","jpg"), d = new Date();
       f = new File([f], "screenshot-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+"-"+(items.length+1)+"."+ext, {type:f.type});
     }
-    items.push({id:Math.random().toString(36).slice(2), file:f, url:f.type.startsWith("image/") ? URL.createObjectURL(f) : null});
+    items.push({file:f, url:f.type.startsWith("image/") ? URL.createObjectURL(f) : null});
   }
   renderItems();
 }
 function renderItems(){
   const box = $("dzItems"); box.textContent = "";
   for (const it of items){
-    const d = document.createElement("div"); d.className = "dz-item"; d.title = it.file.name;
-    if (it.url){ const im = document.createElement("img"); im.src = it.url; im.alt = it.file.name; d.append(im); }
-    else { const s = document.createElement("span"); s.className = "fname"; s.textContent = "📄 "+it.file.name; d.append(s); }
-    const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label","Прибрати "+it.file.name);
+    const row = document.createElement("div"); row.className = "file";
+    const th = document.createElement("div"); th.className = "thumb";
+    if (it.url){ const im = document.createElement("img"); im.src = it.url; im.alt = ""; th.append(im); }
+    else th.innerHTML = '<svg class="icon"><use href="#i-file"/></svg>';
+    const tx = document.createElement("div"); tx.style.minWidth = "0";
+    const fn = document.createElement("div"); fn.className = "fn"; fn.textContent = it.file.name; fn.title = it.file.name;
+    const fs = document.createElement("div"); fs.className = "fs"; fs.textContent = fmtSize(it.file.size);
+    tx.append(fn, fs);
+    const x = document.createElement("button"); x.className = "x"; x.title = "Прибрати"; x.setAttribute("aria-label","Прибрати "+it.file.name);
+    x.innerHTML = '<svg class="icon"><use href="#i-x"/></svg>';
     x.onclick = () => { if (it.url) URL.revokeObjectURL(it.url); items = items.filter(i=>i!==it); renderItems(); };
-    d.append(x); box.append(d);
+    row.append(th, tx, x); box.append(row);
   }
 }
 function clearAll(){ items.forEach(i=>i.url && URL.revokeObjectURL(i.url)); items = []; $("dzText").value = ""; renderItems(); }
-$("dzClear").onclick = clearAll;
-$("dz").onclick = () => $("dzFile").click();
-$("dz").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); $("dzFile").click(); } });
+$("dzAttach").onclick = () => $("dzFile").click();
 $("dzFile").onchange = () => { addFiles($("dzFile").files); $("dzFile").value = ""; };
 
-// Ctrl+V anywhere on the page: files and screenshots go to the panel; text goes to the text box
+// Ctrl+V anywhere on the page: files and screenshots become attachments; text goes to the message box
 // unless you are typing in another field.
 document.addEventListener("paste", e=>{
   const cd = e.clipboardData; if (!cd) return;
+  if ($("settingsDlg").open) return;
   const files = Array.from(cd.files || []);
   const t = e.target, typing = t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA" || t.isContentEditable);
   if (files.length){ e.preventDefault(); addFiles(files); return; }
   if (!typing){ const txt = cd.getData("text"); if (txt){ e.preventDefault(); const ta = $("dzText"); ta.value = (ta.value ? ta.value+"\n" : "") + txt; ta.focus(); } }
 });
-// Drag and drop: anywhere on the page counts, the panel lights up.
+// Drag and drop anywhere on the page; the message box lights up.
 let dragDepth = 0;
 const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes("Files");
 window.addEventListener("dragenter", e=>{ if (hasFiles(e)){ dragDepth++; $("dz").classList.add("over"); } });
@@ -942,16 +1064,12 @@ window.addEventListener("dragover", e=>{ if (hasFiles(e)) e.preventDefault(); })
 window.addEventListener("drop", e=>{ if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $("dz").classList.remove("over"); addFiles(e.dataTransfer.files); });
 
 /* sending */
-function log(cls, msg){
-  const d = document.createElement("div"); d.className = cls; d.textContent = hm()+" · "+msg;
-  $("dzLog").prepend(d); while ($("dzLog").children.length > 6) $("dzLog").lastChild.remove();
-}
 const chunk = (a, n) => a.reduce((r,x,i)=>(i%n ? r[r.length-1].push(x) : r.push([x]), r), []);
 async function sendGroup(kind, files, caption){
   const fd = new FormData(); fd.append("chat_id", tg.chatId);
   if (files.length === 1){
-    const f = files[0], field = kind==="photo" ? "photo" : "document";
-    fd.append(field, f, f.name); if (caption) fd.append("caption", caption);
+    const f = files[0];
+    fd.append(kind==="photo" ? "photo" : "document", f, f.name); if (caption) fd.append("caption", caption);
     return api(kind==="photo" ? "sendPhoto" : "sendDocument", fd);
   }
   const media = files.map((f,i)=>{ fd.append("f"+i, f, f.name); const m = {type:kind, media:"attach://f"+i}; if (i===0 && caption) m.caption = caption; return m; });
@@ -961,11 +1079,10 @@ async function sendGroup(kind, files, caption){
 async function send(){
   if (busy) return;
   const text = $("dzText").value.trim();
-  if (!items.length && !text){ log("bad", "Нема чого надсилати: встав скріншот, файл або текст."); return; }
-  if (!tg.token || !tg.chatId){ showSetup(true); log("bad", "Спершу підключи бота."); return; }
-  busy = true; $("dzSend").disabled = true; $("dzSend").textContent = "Надсилаю…";
-  const raw = $("dzRaw").checked;
-  const files = items.map(i=>i.file);
+  if (!items.length && !text){ toast("Нема чого надсилати: встав скріншот, файл або текст."); return; }
+  if (!ready()){ window.fpOpenSettings && window.fpOpenSettings("secTg"); return; }
+  busy = true; $("dzSend").disabled = true;
+  const raw = $("dzRaw").checked, files = items.map(i=>i.file);
   const photos = raw ? [] : files.filter(f=>PHOTO_TYPES.includes(f.type) && f.size<=PHOTO_MAX);
   const docs = files.filter(f=>!photos.includes(f));
   let caption = files.length && text.length <= 1024 ? text : "";
@@ -973,16 +1090,12 @@ async function send(){
     if (text && !caption){ for (const part of chunk(Array.from(text), 4000)) await api("sendMessage", {chat_id:tg.chatId, text:part.join("")}); }
     for (const g of chunk(photos, 10)){ await sendGroup("photo", g, caption); caption = ""; }
     for (const g of chunk(docs, 10)){ await sendGroup("document", g, caption); caption = ""; }
-    const parts = [];
-    if (photos.length) parts.push(photos.length+" зобр.");
-    if (docs.length) parts.push(docs.length+" файл.");
-    if (text) parts.push("текст");
-    log("ok", "✓ Надіслано: "+parts.join(", "));
+    toast("Надіслано в Telegram");
     clearAll();
   }catch(e){
-    log("bad", "Не вдалося: "+e.message+". Нічого не очищено, можна спробувати ще раз.");
+    toast("Не вдалося надіслати: "+e.message+". Текст і файли на місці, можна спробувати ще раз.", "bad");
   }finally{
-    busy = false; $("dzSend").disabled = false; $("dzSend").textContent = "Надіслати";
+    busy = false; $("dzSend").disabled = false;
   }
 }
 $("dzSend").onclick = send;
@@ -990,9 +1103,7 @@ $("dzText").addEventListener("keydown", e=>{ if (e.key==="Enter" && (e.ctrlKey||
 try{ $("dzRaw").checked = localStorage.getItem("fp_tgRaw")==="1"; }catch(e){}
 $("dzRaw").onchange = () => { try{ localStorage.setItem("fp_tgRaw", $("dzRaw").checked ? "1" : "0"); }catch(e){} };
 setupNote();
-if (!tg.token || !tg.chatId) showSetup(true);
 })();
 </script>
-
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
 </body></html>

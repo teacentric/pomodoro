@@ -88,38 +88,62 @@ input,textarea,select{font:inherit;color:inherit;background:var(--surface);borde
 .controls .primary{height:40px}
 button.link{border:0;background:transparent;padding:4px 0;color:var(--muted);font-size:13px}
 button.link:hover{color:var(--work);background:transparent}
-.task .acts .ok{padding:0;width:32px;height:30px;display:inline-grid;place-items:center}
-.task .acts .ok .icon{width:16px;height:16px}
 .primary:hover{background:var(--accent,var(--work));filter:brightness(1.08)}
 @media (prefers-color-scheme: dark){ .primary{color:#0F1614} }
 
 /* Tasks (compact rows come in stage 2) */
-.group{display:flex;flex-direction:column;gap:6px}
-.group-title{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
-.flag{width:10px;height:10px;border-radius:50%;display:inline-block}
-.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--pc);border-radius:10px;background:var(--surface);cursor:pointer}
+/* Tasks: compact rows */
+.td-logo{width:26px;height:26px;border-radius:7px;background:#E44332;display:grid;place-items:center}
+.td-logo svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.count{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:1px 8px}
+.tools{display:flex;gap:8px;align-items:center}
+.tools select{padding:6px 8px;font-size:13.5px}
+.group{display:flex;flex-direction:column}
+.group-title{font-size:12px;font-weight:600;color:var(--muted);padding:10px 10px 4px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.group .task:last-child{border-bottom-color:transparent}
 .task:hover{background:var(--surface-2)}
-.task.active{background:var(--work-soft);border-color:var(--work);border-left-color:var(--pc)}
-.task .t-name{font-weight:500;overflow-wrap:anywhere}
+.task.active{background:var(--work-soft);border-bottom-color:transparent}
+.task .chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--pc);background:transparent;padding:0;display:grid;place-items:center;color:var(--pc)}
+.task .chk .icon{width:12px;height:12px;stroke-width:3;opacity:0}
+.task .chk:hover{background:color-mix(in srgb,var(--pc) 12%,transparent)}
+.task .chk:hover .icon{opacity:1}
+.task .t-name{font-weight:500;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
 .task.active .t-name{font-weight:600}
+.live{width:8px;height:8px;border-radius:50%;background:var(--work);flex:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
 .task .t-meta{font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.task .t-meta:empty{display:none}
 .task .overdue{color:var(--danger)}
-.task .acts{display:flex;gap:6px;align-items:center}
-.task .acts button{padding:5px 10px;font-size:13px}
-.task .err{grid-column:1/-1;font-size:12px;color:var(--danger)}
-.task .exp{padding:5px 8px;min-width:30px}
-.task .details{grid-column:1/-1;cursor:default;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.task .acts{display:flex;gap:2px;align-items:center}
+.task .spent{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:right;margin-right:4px}
+.task .spent:empty{min-width:0}
+.task .ib{border:0;background:transparent;padding:0;width:30px;height:30px;display:inline-grid;place-items:center;color:var(--muted);border-radius:8px}
+.task .ib:hover{background:var(--surface);color:var(--fg)}
+.task.active .ib.play{color:var(--work)}
+.task .ib .icon{width:16px;height:16px}
+.task .ib.exp .icon{transition:transform .15s}
+.task .ib.exp[aria-expanded="true"] .icon{transform:rotate(90deg)}
+.task .confirm{display:flex;gap:6px;align-items:center;font-size:13px}
+.task .confirm button{padding:4px 10px;font-size:13px}
+.task .err{grid-column:2/-1;font-size:12px;color:var(--danger)}
+.task .details{grid-column:2/-1;cursor:default;padding:4px 0 6px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .task .desc{font-size:13.5px;overflow-wrap:anywhere}
-.task .desc a,.task .tlink{color:var(--work)}
+.task .desc a,.task .tlink{color:var(--work);font-size:13px}
 .task .subs{display:flex;flex-direction:column;gap:4px}
-.task .sub{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
-.task .sub button{padding:0;width:20px;height:20px;flex:none;border-radius:50%;font-size:12px;line-height:18px}
+.task .sub{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.task .sub button{padding:0;width:16px;height:16px;flex:none;border-radius:50%;border:1.5px solid var(--muted);font-size:10px;line-height:12px}
 .task .sub.done span{text-decoration:line-through;color:var(--muted)}
 .task .dhint{font-size:12px;color:var(--muted)}
+.done-list{font-size:13.5px;color:var(--muted)}
+.done-list summary{cursor:pointer;padding:6px 0}
+.done-list ul{margin:4px 0 0;padding-left:30px}
+.done-list li{text-decoration:line-through;padding:2px 0}
+.tasks-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .pick-me .card-head h2{color:var(--work)}
-.pick-me .task{animation:nudge 1.2s ease-out 1}
+.pick-me .task .chk{animation:nudge 1.2s ease-out 1}
 @keyframes nudge{0%{box-shadow:0 0 0 0 var(--work)}100%{box-shadow:0 0 0 6px transparent}}
-@media (prefers-reduced-motion:reduce){.pick-me .task{animation:none}.ring .prog{transition:none}}
+@media (prefers-reduced-motion:reduce){.pick-me .task .chk,.live{animation:none}.ring .prog{transition:none}}
 
 /* Today */
 .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -127,12 +151,14 @@ button.link:hover{color:var(--work);background:transparent}
 .totals div+div{border-left:1px solid var(--line);padding-left:12px}
 .totals b{font-variant-numeric:tabular-nums;font-size:25px;font-weight:700}
 .totals span{font-size:12.5px;color:var(--muted)}
-.logrow{display:flex;flex-direction:column;gap:4px;font-size:13.5px}
-.logrow .top{display:flex;justify-content:space-between;gap:10px}
-.logrow .top span:first-child{overflow-wrap:anywhere;min-width:0}
-.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--work)}
-.done-mark{color:var(--work);font-size:12px;font-weight:600}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--surface-2);gap:2px}
+.stack i{display:block;height:100%;min-width:3px}
+.logrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.logrow .dot{width:8px;height:8px;border-radius:50%}
+.logrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logrow .nm.none{color:var(--muted)}
+.logrow .tm{font-variant-numeric:tabular-nums;color:var(--muted)}
+.done-mark{color:var(--work);font-size:12px;font-weight:600;margin-left:4px}
 
 /* Telegram */
 .tg-logo{width:28px;height:28px;border-radius:50%;background:var(--tg);color:#fff;display:grid;place-items:center}
@@ -223,6 +249,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
 </svg>
 
@@ -262,12 +289,18 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
 
     <section class="card" id="tasksPanel">
       <div class="card-head">
-        <h2>Задачі на сьогодні</h2>
-        <button class="ibtn" id="btnReload" title="Оновити з Todoist"><svg class="icon"><use href="#i-refresh"/></svg>Оновити</button>
+        <h2><span class="td-logo"><svg viewBox="0 0 24 24"><path d="M5 8l7 4 7-4M5 12.5l7 4 7-4"/></svg></span>Задачі на сьогодні <span class="count" id="taskCount">0</span></h2>
+        <div class="tools">
+          <select id="prFilter" aria-label="Фільтр пріоритетів">
+            <option value="">Усі пріоритети</option><option value="p1">Пріоритет 1</option><option value="p2">Пріоритет 2</option><option value="p3">Пріоритет 3</option><option value="p4">Без пріоритету</option>
+          </select>
+          <button class="sq" id="btnReload" title="Оновити з Todoist" aria-label="Оновити з Todoist"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        </div>
       </div>
       <div class="hint" id="tasksHint">Завантажую задачі…</div>
-      <div id="taskGroups" style="display:flex;flex-direction:column;gap:14px"></div>
-      <div><button class="link" id="btnClearTask">Працювати без задачі</button></div>
+      <div id="taskGroups" style="display:flex;flex-direction:column"></div>
+      <div class="tasks-foot"><details class="done-list" id="doneList" hidden><summary id="doneSum"></summary><ul id="doneUl"></ul></details>
+        <button class="link" id="btnClearTask">Працювати без задачі</button></div>
     </section>
   </div>
 
@@ -279,7 +312,8 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <div><b id="totPomos">0</b><span>Помодоро</span></div>
         <div><b id="totTasks">0</b><span>Закрито</span></div>
       </div>
-      <div id="logList" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div class="stack" id="stack" hidden></div>
+      <div id="logList" style="display:flex;flex-direction:column;gap:8px"></div>
     </section>
 
     <section class="card" id="dropPanel" aria-label="Надіслати в Telegram">
@@ -522,14 +556,14 @@ function start(){
   S.running = true; S.endsAt = now + S.remaining;
   if (S.phase==="work") S.segStart = now;
   beep(2);
-  hideBanner(); saveState(); render();
+  hideBanner(); saveState(); render(); renderLog();
 }
 function pause(){
   if (!S.running) return;
   const now = Date.now();
   S.running = false; closeSegment(now);
   S.remaining = Math.max(0, S.endsAt - now); S.endsAt = null;
-  saveState(); render();
+  saveState(); render(); renderLog();
 }
 function finishPhase(at, silent){
   const now = Date.now();
@@ -566,7 +600,7 @@ function reset(){
 }
 function tick(){
   if (S.running && Date.now() >= S.endsAt) finishPhase(S.endsAt);
-  renderClock();
+  renderClock(); tickLive();
 }
 
 /* ---------- tasks ---------- */
@@ -780,15 +814,16 @@ function mdLite(txt){
 }
 function detailsHtml(t){
   const sub = SUBS[t.id];
-  let subs;
+  let subs = "";
   if (!sub || sub.state==="loading") subs = '<div class="dhint">Завантажую підзадачі…</div>';
   else if (sub.state==="err") subs = '<div class="dhint">Не вдалося завантажити підзадачі.</div>';
-  else if (!sub.items.length) subs = '<div class="dhint">Підзадач немає.</div>';
-  else subs = '<div class="subs">'+sub.items.map(x=>'<div class="sub'+(x.done?" done":"")+'">'+
+  else if (sub.items.length) subs = '<div class="subs">'+sub.items.map(x=>'<div class="sub'+(x.done?" done":"")+'">'+
       '<button data-sub="'+x.id+'" data-parent="'+t.id+'" '+(x.done||x.busy?"disabled":"")+' title="Закрити підзадачу в Todoist">'+(x.done?"✓":"")+'</button>'+
       '<span>'+esc(x.name)+'</span></div>').join("")+'</div>';
+  const meta = [dueLabel(t.due), t.duration?("план "+esc(t.duration)):"", t.recurring?"повторювана":""].filter(Boolean).join(" · ");
   return '<div class="details">'+
-    (t.description ? '<div class="desc">'+mdLite(t.description)+'</div>' : '<div class="dhint">Опису немає.</div>')+
+    (meta ? '<div class="dhint">'+meta+'</div>' : '')+
+    (t.description ? '<div class="desc">'+mdLite(t.description)+'</div>' : '')+
     subs+'<a class="tlink" href="https://app.todoist.com/app/task/'+encodeURIComponent(t.id)+'" target="_blank" rel="noopener">Відкрити в Todoist ↗</a></div>';
 }
 async function fetchSubtasks(id){
@@ -817,42 +852,63 @@ async function closeSubtask(pid, sid){
   catch(e){ rowErr[pid] = "Не вдалося закрити підзадачу в Todoist."; }
   x.busy = false; renderTasks();
 }
+const fmtShort = ms => { const m = Math.round(ms/60000); return m < 1 ? "" : m < 60 ? m+" хв" : Math.floor(m/60)+":"+pad(m%60); };
+const liveMs = () => (S.running && S.phase==="work" && S.segStart) ? Date.now()-S.segStart : 0;
 function renderTasks(){
-  const box = $("taskGroups");
+  const box = $("taskGroups"), f = $("prFilter").value;
   const sorted = TASKS.slice().sort((a,b)=> a.priority.localeCompare(b.priority) || (a.due||"9").localeCompare(b.due||"9"));
-  box.innerHTML = PR.map(([p,label,col])=>{
+  $("taskCount").textContent = TASKS.length;
+  box.innerHTML = PR.filter(([p])=>!f || p===f).map(([p,label,col])=>{
     const items = sorted.filter(t=>t.priority===p); if (!items.length) return "";
-    return '<div class="group"><div class="group-title" style="color:var('+col+')"><span class="flag" style="background:var('+col+')"></span>'+label+' · '+items.length+'</div>'+
+    return '<div class="group"><div class="group-title">'+label+' · '+items.length+'</div>'+
       items.map(t=>{
-        const active = S.task && S.task.id===t.id, spent = taskTotal(t.id);
-        const meta = [dueLabel(t.due), t.duration?("план "+esc(t.duration)):"", t.recurring?"повторювана":"", spent?("витрачено "+fmtDur(spent)):""].filter(Boolean).join("</span><span>");
-        const acts = confirmId===t.id
-          ? '<span class="hint">Закрити в Todoist?</span><button data-yes="'+t.id+'">Так</button><button data-no="1">Ні</button>'
-          : '<button class="ok" data-done="'+t.id+'" title="Позначити виконаною в Todoist" aria-label="Готово"><svg class="icon"><use href="#i-check"/></svg></button>';
+        const active = S.task && S.task.id===t.id, running = active && S.running && S.phase==="work";
+        const spent = taskTotal(t.id) + (active ? liveMs() : 0);
+        const over = t.due && t.due.slice(0,10) < dayKey() ? '<span class="overdue">прострочено '+esc(t.due.slice(8,10)+"."+t.due.slice(5,7))+'</span>' : "";
         const open = expanded.has(t.id);
-        const expBtn = '<button class="exp" data-exp="'+t.id+'" aria-expanded="'+open+'" title="Опис і підзадачі">'+(open?"▾":"▸")+'</button>';
+        const right = confirmId===t.id
+          ? '<span class="confirm"><span class="hint">Закрити в Todoist?</span><button data-yes="'+t.id+'">Так</button><button data-no="1">Ні</button></span>'
+          : '<span class="spent" data-spent="'+t.id+'">'+fmtShort(spent)+'</span>'+
+            '<button class="ib play" data-play="'+t.id+'" title="'+(running?"Пауза":"Запустити таймер на цій задачі")+'" aria-label="'+(running?"Пауза":"Запустити")+'"><svg class="icon"><use href="#i-'+(running?"pause":"play")+'"/></svg></button>'+
+            '<button class="ib exp" data-exp="'+t.id+'" aria-expanded="'+open+'" title="Опис, підзадачі, посилання" aria-label="Деталі"><svg class="icon"><use href="#i-chev"/></svg></button>';
         return '<div class="task'+(active?" active":"")+'" tabindex="0" role="button" data-pick="'+t.id+'" style="--pc:var('+col+')">'+
-          '<div><div class="t-name">'+esc(t.name)+'</div><div class="t-meta"><span>'+meta+'</span></div></div>'+
-          '<div class="acts">'+expBtn+acts+'</div>'+(rowErr[t.id]?'<div class="err">'+esc(rowErr[t.id])+'</div>':"")+(open?detailsHtml(t):"")+'</div>';
+          '<button class="chk" data-done="'+t.id+'" title="Позначити виконаною в Todoist" aria-label="Готово"><svg class="icon"><use href="#i-check"/></svg></button>'+
+          '<div><div class="t-name">'+(running?'<span class="live" title="Таймер іде"></span>':'')+esc(t.name)+'</div><div class="t-meta">'+over+'</div></div>'+
+          '<div class="acts">'+right+'</div>'+(rowErr[t.id]?'<div class="err">'+esc(rowErr[t.id])+'</div>':"")+(open?detailsHtml(t):"")+'</div>';
       }).join("")+'</div>';
   }).join("");
+  if (f && TASKS.length && !box.innerHTML) box.innerHTML = '<div class="hint">З таким пріоритетом задач немає.</div>';
+  $("doneList").hidden = !doneToday.length;
+  $("doneSum").textContent = "Закрито сьогодні · "+doneToday.length;
+  $("doneUl").innerHTML = doneToday.map(d=>'<li>'+esc(d.name)+'</li>').join("");
+}
+// spent-time cells and stats follow the running clock without rebuilding the list
+let lastLiveMin = -1;
+function tickLive(){
+  if (!(S.running && S.phase==="work")) return;
+  const m = Math.floor(liveMs()/60000); if (m===lastLiveMin) return; lastLiveMin = m;
+  if (S.task){ const el = document.querySelector('[data-spent="'+CSS.escape(S.task.id)+'"]'); if (el) el.textContent = fmtShort(taskTotal(S.task.id)+liveMs()); }
+  renderLog();
 }
 function todayLog(){ const d = dayKey(); return LOG.filter(e=>e.day===d); }
 function taskTotal(id){ return todayLog().filter(e=>e.taskId===id).reduce((s,e)=>s+e.ms,0); }
+const STACK_COL = ["#0E725B","#3FA587","#2B7A9E","#86CFB0","#7FB9D6","#5E8C7E","#B9D9C8"];
 function renderLog(){
   const items = todayLog(), byTask = new Map();
-  items.forEach(e=>{ const k = e.taskId||"none"; const v = byTask.get(k)||{name:e.taskName, ms:0, priority:e.priority}; v.ms += e.ms; byTask.set(k, v); });
-  const total = items.reduce((s,e)=>s+e.ms,0);
+  items.forEach(e=>{ const k = e.taskId||"none"; const v = byTask.get(k)||{name:e.taskName, ms:0}; v.ms += e.ms; byTask.set(k, v); });
+  const live = liveMs();
+  if (live){ const k = S.task ? S.task.id : "none"; const v = byTask.get(k)||{name:S.task?S.task.name:"Без задачі", ms:0}; v.ms += live; byTask.set(k, v); }
+  const total = [...byTask.values()].reduce((s,v)=>s+v.ms,0);
   $("totFocus").textContent = fmtHM(total);
   $("totPomos").textContent = store.get("pomos_"+dayKey(), 0);
   $("totTasks").textContent = doneToday.length;
   const doneIds = new Set(doneToday.map(d=>d.id));
-  const rows = [...byTask.entries()].sort((a,b)=>b[1].ms-a[1].ms);
-  const max = rows.length ? rows[0][1].ms : 1;
-  $("logList").innerHTML = rows.length ? rows.map(([id,v])=>
-    '<div class="logrow"><div class="top"><span>'+esc(v.name)+(doneIds.has(id)?' <span class="done-mark">✓ закрито</span>':"")+'</span><span class="num">'+fmtDur(v.ms)+'</span></div>'+
-    '<div class="bar"><i style="width:'+Math.max(3, v.ms/max*100).toFixed(1)+'%"></i></div></div>').join("")
-    : "";
+  const rows = [...byTask.entries()].filter(([,v])=>v.ms>=30000).sort((a,b)=> (a[0]==="none")-(b[0]==="none") || b[1].ms-a[1].ms);
+  let ci = 0; rows.forEach(r=>{ r[2] = r[0]==="none" ? "var(--p4)" : STACK_COL[ci++ % STACK_COL.length]; });
+  $("stack").hidden = !rows.length;
+  $("stack").innerHTML = rows.map(([,v,c])=>'<i style="flex:'+v.ms+';background:'+c+'" title="'+esc(v.name)+' · '+fmtDur(v.ms)+'"></i>').join("");
+  $("logList").innerHTML = rows.map(([id,v,c])=>
+    '<div class="logrow"><span class="dot" style="background:'+c+'"></span><span class="nm'+(id==="none"?" none":"")+'" title="'+esc(v.name)+'">'+esc(v.name)+(doneIds.has(id)?'<span class="done-mark">✓</span>':"")+'</span><span class="tm">'+fmtDur(v.ms)+'</span></div>').join("");
 }
 function renderMode(){
   $("tokenBox").hidden = mode!=="token";
@@ -887,6 +943,8 @@ $("btnStart").onclick = () => S.running ? pause() : start();
 $("btnSkip").onclick = skip;
 $("btnReset").onclick = reset;
 $("btnClearTask").onclick = () => selectTask(null);
+$("prFilter").value = store.get("prFilter", "");
+$("prFilter").onchange = () => { store.set("prFilter", $("prFilter").value); renderTasks(); };
 $("btnReload").onclick = async () => { if (await loadTasks()) toast("Задачі синхронізовано"); };
 $("btnNotif").onclick = askNotif;
 $("btnTest").onclick = () => { ensureAudio(); alertUser("Перевірка", "Так виглядатиме сигнал наприкінці фази."); };
@@ -896,6 +954,11 @@ $("taskGroups").addEventListener("click", e=>{
   if (b){
     e.stopPropagation();
     if (b.dataset.exp){ toggleDetails(b.dataset.exp); }
+    else if (b.dataset.play){
+      const t = TASKS.find(x=>x.id===b.dataset.play);
+      if (S.task && S.task.id===b.dataset.play && S.running){ pause(); }
+      else if (t){ if (!(S.task && S.task.id===t.id)) selectTask(t); if (S.phase!=="work"){ S.phase = "work"; S.remaining = dur("work"); S.running = false; } start(); }
+    }
     else if (b.dataset.sub){ closeSubtask(b.dataset.parent, b.dataset.sub); }
     else if (b.dataset.done){ confirmId = b.dataset.done; renderTasks(); }
     else if (b.dataset.yes){ completeTask(b.dataset.yes); }

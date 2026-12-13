@@ -1011,7 +1011,13 @@ if (S.running && S.endsAt && Date.now() >= S.endsAt){
 }
 if (!S.running && S.remaining > dur(S.phase)) S.remaining = dur(S.phase);
 syncCfgInputs(); render(); renderLog();
-setInterval(tick, 500);
+// Wake up right after each displayed second changes, so every second lasts the same on screen
+// (a fixed 500 ms interval drifts against the second boundaries and makes digits look uneven).
+(function loop(){
+  tick();
+  const rem = remainingNow();
+  setTimeout(loop, S.running ? ((rem % 1000) || 1000) + 15 : 500);
+})();
 initPlatform().then(loadTasks);
 })();
 </script>

@@ -63,25 +63,45 @@ input,textarea,select{font:inherit;color:inherit;background:var(--surface);borde
 .card-head h2{display:flex;align-items:center;gap:10px}
 @media (max-width:900px){ .shell{grid-template-columns:minmax(0,1fr)} }
 
-/* Timer card (visual redesign comes in stage 3; here only the new palette and type) */
-.focus{--accent:var(--work);--accent-soft:var(--work-soft);display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
-.focus[data-phase="short"]{--accent:var(--rest);--accent-soft:var(--rest-soft)}
-.focus[data-phase="long"]{--accent:var(--long);--accent-soft:var(--long-soft)}
-.ring{position:relative;width:220px;height:220px;max-width:100%}
+/* Timer card: dark gradient by phase, thin light ring, white digits */
+.focus{--g1:#103D39;--g2:#397767;--ring:#A4F6CB;--btn:#ABF2C9;--btn-fg:#103D39;
+  background:linear-gradient(135deg,var(--g1) 0%,var(--g1) 45%,var(--g2) 100%);border:0;color:#fff;
+  display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;position:relative;padding:28px}
+.focus[data-phase="short"]{--g1:#0E4650;--g2:#2F8C99;--ring:#A6EEF7;--btn:#B5F0F7;--btn-fg:#0E4650}
+.focus[data-phase="long"]{--g1:#1C2C4A;--g2:#4B6A97;--ring:#C3D4F5;--btn:#CFDCF7;--btn-fg:#1C2C4A}
+.ring{position:relative;width:230px;height:230px;max-width:100%}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .track{stroke:var(--surface-2)}
-.ring .prog{stroke:var(--accent);transition:stroke-dashoffset .3s linear}
+.ring .track{stroke:rgba(255,255,255,.14)}
+.ring .prog{stroke:var(--ring);transition:stroke-dashoffset .4s linear}
 .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.time{font-variant-numeric:tabular-nums;font-size:56px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.phase{font-size:14px;color:var(--accent);font-weight:600}
-.dots{display:flex;gap:6px;margin-top:6px}
-.dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
-.dots i.on{background:var(--accent);border-color:var(--accent)}
+.time{font-variant-numeric:tabular-nums;font-size:60px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:#fff}
+.phase{font-size:15px;color:var(--ring);font-weight:600}
+.session{font-size:13px;color:rgba(255,255,255,.72)}
 .side{display:flex;flex-direction:column;gap:14px;min-width:0}
-.current .label{font-size:12px;font-weight:600;color:var(--muted)}
-.current .name{font-size:24px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;margin-top:2px}
-.current .name.empty{color:var(--muted);font-weight:500;font-size:19px}
-.current .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.current .label{font-size:12px;font-weight:600;color:rgba(255,255,255,.68);letter-spacing:.02em}
+.current .name{font-size:25px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;margin-top:4px;color:#fff}
+.current .name.empty{color:rgba(255,255,255,.7);font-weight:500;font-size:20px}
+.current .meta{font-size:13px;color:rgba(255,255,255,.72);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.current .meta a,.current .meta button{color:rgba(255,255,255,.85);font-size:13px;border:0;background:transparent;padding:0;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.current .meta a:hover,.current .meta button:hover{color:#fff;text-decoration:underline}
+.current .meta .icon{width:14px;height:14px}
+.focus .primary{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+.focus .primary:hover{background:var(--btn)}
+.focus .sq{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}
+.focus .sq:hover{background:rgba(255,255,255,.16)}
+.focus button:focus-visible{outline-color:#fff}
+.focus .fm-exit{position:absolute;top:14px;right:14px;display:none}
+/* Focus mode: only the timer card */
+body.focus-mode .topbar,body.focus-mode #tasksPanel,body.focus-mode .shell>.col:last-child{display:none}
+body.focus-mode .shell{grid-template-columns:minmax(0,880px);justify-content:center;min-height:calc(100vh - 40px);align-content:center;padding-top:20px}
+body.focus-mode .focus{padding:40px}
+body.focus-mode .focus .fm-exit{display:inline-grid}
+body.focus-mode .ring{width:280px;height:280px}
+body.focus-mode .time{font-size:72px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:0}
+.keys dt{font-variant-numeric:tabular-nums}
+.keys kbd{font:inherit;font-size:12px;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.keys dd{margin:0;color:var(--muted)}
 .controls{display:flex;flex-wrap:wrap;gap:8px}
 .primary{background:var(--accent,var(--work));border-color:var(--accent,var(--work));color:#fff;font-weight:600;min-width:120px}
 .sq{padding:0;width:40px;height:40px;display:inline-grid;place-items:center}
@@ -249,6 +269,8 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M22 9l-6 6M16 9l6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
 </svg>
@@ -257,19 +279,21 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   <div class="brand"><span class="logo"><svg class="icon"><use href="#i-timer"/></svg></span><h1>Фокус-помодоро</h1></div>
   <span class="today" id="todayLabel"></span>
   <span class="spacer"></span>
+  <button class="ibtn" id="btnFocusMode" title="Режим фокусу (F)"><svg class="icon"><use href="#i-scan"/></svg>Режим фокусу</button>
   <button class="ibtn" id="btnSettings"><svg class="icon"><use href="#i-sliders"/></svg>Налаштування</button>
 </header>
 
 <main class="shell">
   <div class="col">
     <section class="card focus" id="focus" data-phase="work">
+      <button class="sq fm-exit" id="btnExitFocus" title="Вийти з режиму фокусу (Esc)" aria-label="Вийти з режиму фокусу"><svg class="icon"><use href="#i-x"/></svg></button>
       <div class="ring" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="8"/>
-          <circle class="prog" id="prog" cx="60" cy="60" r="54" fill="none" stroke-width="8" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="4.5"/>
+          <circle class="prog" id="prog" cx="60" cy="60" r="54" fill="none" stroke-width="4.5" stroke-linecap="round"/></svg>
         <div class="center">
           <div class="phase" id="phaseLabel">Робота</div>
           <div class="time" id="time">45:00</div>
-          <div class="dots" id="dots"></div>
+          <div class="session" id="session"></div>
         </div>
       </div>
       <div class="side">
@@ -279,9 +303,9 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
           <div class="meta" id="curMeta"></div>
         </div>
         <div class="controls">
-          <button class="primary ibtn" id="btnStart"><svg class="icon"><use href="#i-play"/></svg><span>Старт</span></button>
-          <button class="sq" id="btnSkip" title="Пропустити фазу" aria-label="Пропустити фазу"><svg class="icon"><use href="#i-skip"/></svg></button>
-          <button class="sq" id="btnReset" title="Скинути таймер" aria-label="Скинути таймер"><svg class="icon"><use href="#i-reset"/></svg></button>
+          <button class="primary ibtn" id="btnStart" title="Старт / пауза (Пробіл)"><svg class="icon"><use href="#i-play"/></svg><span>Старт</span></button>
+          <button class="sq" id="btnSkip" title="Пропустити фазу (Shift+N)" aria-label="Пропустити фазу"><svg class="icon"><use href="#i-skip"/></svg></button>
+          <button class="sq" id="btnReset" title="Скинути таймер (Shift+R)" aria-label="Скинути таймер"><svg class="icon"><use href="#i-reset"/></svg></button>
           <button class="sq" id="btnSound" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="icon"><use href="#i-vol"/></svg></button>
         </div>
       </div>
@@ -366,6 +390,19 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <div class="controls"><button id="btnNotif">Увімкнути сповіщення Chrome</button><button id="btnTest">Перевірити сигнал</button></div>
         <div class="status" id="notifStatus"></div>
       </div>
+    </details>
+    <details class="sec" id="secKeys">
+      <summary>Гарячі клавіші</summary>
+      <div class="in"><dl class="keys">
+        <dt><kbd>Пробіл</kbd></dt><dd>Старт / пауза</dd>
+        <dt><kbd>Shift</kbd>+<kbd>N</kbd></dt><dd>Наступна фаза</dd>
+        <dt><kbd>Shift</kbd>+<kbd>R</kbd></dt><dd>Скинути таймер</dd>
+        <dt><kbd>F</kbd></dt><dd>Режим фокусу</dd>
+        <dt><kbd>M</kbd></dt><dd>Звук увімк. / вимк.</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>V</kbd></dt><dd>Вставити скріншот у Telegram</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Надіслати в Telegram</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Закрити налаштування або вийти з режиму фокусу</dd>
+      </dl><p class="note">Не спрацьовують, поки друкуєш у полі.</p></div>
     </details>
     <details class="sec" id="secTodoist">
       <summary>Todoist<span class="st" id="tdSum"></span></summary>
@@ -777,20 +814,30 @@ function renderClock(){
   $("prog").setAttribute("stroke-dashoffset", (CIRC * (1 - Math.min(1, rem/total))).toFixed(2));
   if (!flashTimer) document.title = S.running ? titleNow() : "Фокус-помодоро";
   updateBadge(rem);
-  if (S.task && S.phase==="work"){
-    const live = S.segStart ? Date.now()-S.segStart : 0;
-    $("curMeta").textContent = "Сьогодні на цій задачі: "+fmtDur(taskTotal(S.task.id)+live);
+  if (S.task){
+    const el = $("curSpent"); if (el) el.textContent = "Сьогодні: "+fmtDur(taskTotal(S.task.id)+liveMs());
   }
+}
+// Under the current task: time today, open in Todoist, close it without looking for it in the list
+let curConfirm = false;
+function renderCurMeta(){
+  if (!S.task) return;
+  $("curMeta").innerHTML = '<span id="curSpent"></span>'+
+    '<a href="https://app.todoist.com/app/task/'+encodeURIComponent(S.task.id)+'" target="_blank" rel="noopener"><svg class="icon"><use href="#i-ext"/></svg>Відкрити в Todoist</a>'+
+    '<button id="curDone"><svg class="icon"><use href="#i-check"/></svg>'+(curConfirm ? "Точно закрити? Натисни ще раз" : "Завершити задачу")+'</button>';
+  $("curDone").onclick = () => {
+    if (!curConfirm){ curConfirm = true; renderCurMeta(); renderClock(); setTimeout(()=>{ if (curConfirm){ curConfirm = false; renderCurMeta(); renderClock(); } }, 4000); return; }
+    curConfirm = false; if (S.task && TASKS.some(t=>t.id===S.task.id)) completeTask(S.task.id); else toast("Цієї задачі немає в сьогоднішньому списку. Онови задачі з Todoist.", "bad");
+  };
 }
 function render(){
   $("focus").dataset.phase = S.phase;
   $("phaseLabel").textContent = PHASE_NAME[S.phase];
   $("btnStart").innerHTML = '<svg class="icon"><use href="#i-'+(S.running?"pause":"play")+'"/></svg><span>'+(S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт"))+'</span>';
   const n = cfg.longEvery, done = S.workDone % n === 0 && S.phase==="long" ? n : S.workDone % n;
-  $("dots").innerHTML = Array.from({length:n}, (_,i)=>'<i class="'+(i<done?"on":"")+'"></i>').join("");
-  $("dots").title = "Помодоро в цьому циклі: "+done+" з "+n;
+  $("session").textContent = S.phase==="work" ? "Сесія "+(done+1)+" із "+n : S.phase==="long" ? "Цикл із "+n+" сесій завершено" : "Після сесії "+done+" із "+n;
   const nm = $("curName");
-  if (S.task){ nm.textContent = S.task.name; nm.classList.remove("empty"); }
+  if (S.task){ nm.textContent = S.task.name; nm.classList.remove("empty"); renderCurMeta(); }
   else { nm.textContent = S.phase==="work" ? "Обери задачу зі списку нижче" : "Відпочинок"; nm.classList.add("empty"); $("curMeta").textContent = S.phase==="work" && S.running ? "Час іде в «Без задачі»" : ""; }
   $("btnClearTask").hidden = !S.task;
   renderClock(); renderTasks();
@@ -995,6 +1042,22 @@ $("btnListen").onclick = () => { ensureAudio(); beep(1, true); setTimeout(()=>be
 // Ask before closing the page while a timer runs (the browser shows its own standard question).
 window.addEventListener("beforeunload", e=>{ if (S.running){ e.preventDefault(); e.returnValue = ""; return ""; } });
 $("btnSettings").onclick = () => openSettings();
+function setFocusMode(on){ document.body.classList.toggle("focus-mode", on); if (!on) $("btnFocusMode").focus({preventScroll:true}); }
+$("btnFocusMode").onclick = () => setFocusMode(true);
+$("btnExitFocus").onclick = () => setFocusMode(false);
+document.addEventListener("keydown", e=>{
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if ($("settingsDlg").open) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT" || (t && t.isContentEditable)) return;
+  const k = e.key.toLowerCase(), code = e.code;
+  if (e.key===" " && !(tag==="BUTTON" || tag==="A" || (t && t.getAttribute && t.getAttribute("role")==="button"))){ e.preventDefault(); S.running ? pause() : start(); }
+  else if (e.shiftKey && code==="KeyN"){ e.preventDefault(); skip(); }
+  else if (e.shiftKey && code==="KeyR"){ e.preventDefault(); reset(); }
+  else if (!e.shiftKey && code==="KeyF"){ e.preventDefault(); setFocusMode(!document.body.classList.contains("focus-mode")); }
+  else if (!e.shiftKey && code==="KeyM"){ e.preventDefault(); $("btnSound").click(); }
+  else if (e.key==="Escape" && document.body.classList.contains("focus-mode")){ e.preventDefault(); setFocusMode(false); }
+});
 $("btnCloseSettings").onclick = () => $("settingsDlg").close();
 $("settingsDlg").addEventListener("click", e=>{ if (e.target===$("settingsDlg")) $("settingsDlg").close(); });  // click on the backdrop
 $("btnDefaults").onclick = () => {

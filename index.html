@@ -143,6 +143,31 @@ details[open].panel summary::before{content:"▾ "}
 .note{font-size:13px;color:var(--muted);max-width:70ch}
 .note code{font-family:var(--font-num);font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px}
 
+/* Drop panel ("Передати"): a side column on wide screens, below the main column otherwise. */
+.shell{display:grid;grid-template-columns:minmax(0,1040px);justify-content:center;gap:20px;align-items:start}
+.shell>.wrap{max-width:none;margin:0;width:100%}
+@media (min-width:1380px){
+  .shell{grid-template-columns:minmax(0,1040px) minmax(340px,520px)}
+  .drop-panel{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+}
+.dropzone{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dropzone:hover,.dropzone:focus-visible{border-color:var(--work);outline:none}
+.dropzone.over{border-color:var(--work);background:var(--work-soft);color:var(--fg)}
+.dropzone b{color:var(--fg);font-weight:600}
+.dz-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.dz-item{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center;padding:4px}
+.dz-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dz-item .fname{overflow-wrap:anywhere;color:var(--fg)}
+.dz-item .x{position:absolute;top:4px;right:4px;padding:0;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:20px;z-index:1}
+.drop-panel textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:70px;width:100%}
+.dz-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dz-row .grow{flex:1}
+.dz-check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.dz-sent{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.dz-sent .ok{color:var(--work)}
+.dz-sent .bad{color:var(--danger)}
+.dz-setup{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+
 @media (max-width:760px){
   .focus{grid-template-columns:1fr;justify-items:center;padding:18px}
   .side{width:100%}
@@ -152,6 +177,7 @@ details[open].panel summary::before{content:"▾ "}
 </style>
 </head><body>
 
+<div class="shell">
 <div class="wrap">
   <details class="panel" id="settingsPanel">
     <summary><span>Налаштування</span><span class="sum-info" id="sumInfo"></span></summary>
@@ -229,6 +255,30 @@ details[open].panel summary::before{content:"▾ "}
     </section>
   </div>
 
+</div>
+
+  <aside class="panel drop-panel" id="dropPanel" aria-label="Передати в Telegram">
+    <div class="panel-head"><h2>Передати в Telegram</h2><button id="dzSetupBtn" aria-expanded="false">Бот</button></div>
+    <div class="dz-setup" id="dzSetup" hidden>
+      <p class="note">1) У Telegram створи бота через <b>@BotFather</b> (/newbot) і напиши йому /start. 2) Встав сюди токен від BotFather. 3) Натисни «Знайти мій чат». Токен зберігається лише в цьому браузері.</p>
+      <div class="token-row"><input type="password" id="dzToken" placeholder="Токен бота" autocomplete="off"><button id="dzSave">Зберегти</button></div>
+      <div class="dz-row"><button id="dzFind">Знайти мій чат</button><button id="dzTest">Тест</button><span class="hint grow" id="dzSetupNote"></span></div>
+    </div>
+    <div class="dropzone" id="dz" tabindex="0" role="button" aria-label="Додати файли: вставити, перетягнути або вибрати">
+      <div><b>Ctrl+V</b> скріншот, перетягни файли сюди</div>
+      <div>або натисни, щоб вибрати</div>
+    </div>
+    <input type="file" id="dzFile" multiple hidden>
+    <div class="dz-items" id="dzItems"></div>
+    <textarea id="dzText" placeholder="Посилання, текст або підпис"></textarea>
+    <div class="dz-row">
+      <label class="dz-check" for="dzRaw"><input type="checkbox" id="dzRaw">Без стиснення (як файли)</label>
+      <span class="grow"></span>
+      <button id="dzClear">Очистити</button>
+      <button class="primary" id="dzSend" style="--accent:var(--work)">Надіслати</button>
+    </div>
+    <div class="dz-sent" id="dzLog" aria-live="polite"></div>
+  </aside>
 </div>
 
 <script>
@@ -783,6 +833,164 @@ if (!S.running && S.remaining > dur(S.phase)) S.remaining = dur(S.phase);
 syncCfgInputs(); render(); renderLog();
 setInterval(tick, 500);
 initPlatform().then(loadTasks);
+})();
+</script>
+
+<script>
+/* ---------- "Передати" panel: paste / drop files and text, send them to your own Telegram through your bot ---------- */
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "fp_tg";
+let tg = {}; try{ tg = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){}
+const saveTg = () => { try{ localStorage.setItem(KEY, JSON.stringify(tg)); }catch(e){} };
+const PHOTO_TYPES = ["image/png","image/jpeg","image/webp"];
+const PHOTO_MAX = 10*1024*1024, FILE_MAX = 50*1024*1024;
+const pad = n => String(n).padStart(2,"0");
+const hm = (d=new Date()) => pad(d.getHours())+":"+pad(d.getMinutes());
+let items = [];   // {id, file, url}
+let busy = false;
+
+/* setup */
+function showSetup(open){
+  $("dzSetup").hidden = !open;
+  $("dzSetupBtn").setAttribute("aria-expanded", String(open));
+  setupNote();
+}
+function setupNote(msg){
+  $("dzSetupNote").textContent = msg || (!tg.token ? "Токен ще не збережено." : !tg.chatId ? "Чат ще не знайдено." : "Готово: чат " + (tg.chatName || tg.chatId) + ".");
+  $("dzSetupBtn").textContent = tg.token && tg.chatId ? "Бот ✓" : "Налаштувати бота";
+}
+$("dzSetupBtn").onclick = () => showSetup($("dzSetup").hidden);
+$("dzSave").onclick = () => {
+  const v = $("dzToken").value.trim(); if (!v) return;
+  if (v !== tg.token){ tg = {token:v}; }
+  saveTg(); $("dzToken").value = ""; setupNote("Токен збережено. Тепер напиши боту /start і натисни «Знайти мій чат».");
+};
+async function api(method, body){
+  if (!tg.token) throw new Error("немає токена бота");
+  const fd = body instanceof FormData ? body : Object.entries(body||{}).reduce((f,[k,v])=>(f.append(k, v), f), new FormData());
+  let r;
+  try{ r = await fetch("https://api.telegram.org/bot"+tg.token+"/"+method, {method:"POST", body:fd}); }
+  catch(e){ throw new Error("немає зв'язку з api.telegram.org"); }
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if (!j || !j.ok) throw new Error((j && j.description) || ("HTTP "+r.status));
+  return j.result;
+}
+$("dzFind").onclick = async () => {
+  setupNote("Шукаю…");
+  try{
+    const ups = await api("getUpdates", {limit:"100"});
+    const m = ups.map(u => u.message || u.edited_message).filter(m => m && m.chat && m.chat.type==="private").pop();
+    if (!m){ setupNote("Не бачу повідомлень. Напиши боту /start і спробуй ще раз."); return; }
+    tg.chatId = String(m.chat.id); tg.chatName = [m.chat.first_name, m.chat.last_name].filter(Boolean).join(" ") || m.chat.username || "";
+    saveTg(); setupNote();
+  }catch(e){ setupNote("Помилка: "+e.message); }
+};
+$("dzTest").onclick = async () => {
+  try{ await api("sendMessage", {chat_id:tg.chatId||"", text:"✅ Панель «Передати» підключена"}); setupNote("Тест надіслано, перевір Telegram."); }
+  catch(e){ setupNote("Помилка: "+e.message); }
+};
+
+/* collecting items */
+function addFiles(list){
+  for (const f0 of list){
+    let f = f0;
+    if (!f || !f.size) continue;
+    if (f.size > FILE_MAX){ log("bad", f.name+": понад 50 МБ, бот такий файл не надішле"); continue; }
+    if (!f.name || f.name==="image.png"){
+      const ext = (f.type.split("/")[1]||"png").replace("jpeg","jpg");
+      const d = new Date();
+      f = new File([f], "screenshot-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+"-"+(items.length+1)+"."+ext, {type:f.type});
+    }
+    items.push({id:Math.random().toString(36).slice(2), file:f, url:f.type.startsWith("image/") ? URL.createObjectURL(f) : null});
+  }
+  renderItems();
+}
+function renderItems(){
+  const box = $("dzItems"); box.textContent = "";
+  for (const it of items){
+    const d = document.createElement("div"); d.className = "dz-item"; d.title = it.file.name;
+    if (it.url){ const im = document.createElement("img"); im.src = it.url; im.alt = it.file.name; d.append(im); }
+    else { const s = document.createElement("span"); s.className = "fname"; s.textContent = "📄 "+it.file.name; d.append(s); }
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label","Прибрати "+it.file.name);
+    x.onclick = () => { if (it.url) URL.revokeObjectURL(it.url); items = items.filter(i=>i!==it); renderItems(); };
+    d.append(x); box.append(d);
+  }
+}
+function clearAll(){ items.forEach(i=>i.url && URL.revokeObjectURL(i.url)); items = []; $("dzText").value = ""; renderItems(); }
+$("dzClear").onclick = clearAll;
+$("dz").onclick = () => $("dzFile").click();
+$("dz").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); $("dzFile").click(); } });
+$("dzFile").onchange = () => { addFiles($("dzFile").files); $("dzFile").value = ""; };
+
+// Ctrl+V anywhere on the page: files and screenshots go to the panel; text goes to the text box
+// unless you are typing in another field.
+document.addEventListener("paste", e=>{
+  const cd = e.clipboardData; if (!cd) return;
+  const files = Array.from(cd.files || []);
+  const t = e.target, typing = t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA" || t.isContentEditable);
+  if (files.length){ e.preventDefault(); addFiles(files); return; }
+  if (!typing){ const txt = cd.getData("text"); if (txt){ e.preventDefault(); const ta = $("dzText"); ta.value = (ta.value ? ta.value+"\n" : "") + txt; ta.focus(); } }
+});
+// Drag and drop: anywhere on the page counts, the panel lights up.
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes("Files");
+window.addEventListener("dragenter", e=>{ if (hasFiles(e)){ dragDepth++; $("dz").classList.add("over"); } });
+window.addEventListener("dragleave", e=>{ if (hasFiles(e) && --dragDepth<=0){ dragDepth = 0; $("dz").classList.remove("over"); } });
+window.addEventListener("dragover", e=>{ if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener("drop", e=>{ if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $("dz").classList.remove("over"); addFiles(e.dataTransfer.files); });
+
+/* sending */
+function log(cls, msg){
+  const d = document.createElement("div"); d.className = cls; d.textContent = hm()+" · "+msg;
+  $("dzLog").prepend(d); while ($("dzLog").children.length > 6) $("dzLog").lastChild.remove();
+}
+const chunk = (a, n) => a.reduce((r,x,i)=>(i%n ? r[r.length-1].push(x) : r.push([x]), r), []);
+async function sendGroup(kind, files, caption){
+  const fd = new FormData(); fd.append("chat_id", tg.chatId);
+  if (files.length === 1){
+    const f = files[0], field = kind==="photo" ? "photo" : "document";
+    fd.append(field, f, f.name); if (caption) fd.append("caption", caption);
+    return api(kind==="photo" ? "sendPhoto" : "sendDocument", fd);
+  }
+  const media = files.map((f,i)=>{ fd.append("f"+i, f, f.name); const m = {type:kind, media:"attach://f"+i}; if (i===0 && caption) m.caption = caption; return m; });
+  fd.append("media", JSON.stringify(media));
+  return api("sendMediaGroup", fd);
+}
+async function send(){
+  if (busy) return;
+  const text = $("dzText").value.trim();
+  if (!items.length && !text){ log("bad", "Нема чого надсилати: встав скріншот, файл або текст."); return; }
+  if (!tg.token || !tg.chatId){ showSetup(true); log("bad", "Спершу підключи бота."); return; }
+  busy = true; $("dzSend").disabled = true; $("dzSend").textContent = "Надсилаю…";
+  const raw = $("dzRaw").checked;
+  const files = items.map(i=>i.file);
+  const photos = raw ? [] : files.filter(f=>PHOTO_TYPES.includes(f.type) && f.size<=PHOTO_MAX);
+  const docs = files.filter(f=>!photos.includes(f));
+  let caption = files.length && text.length <= 1024 ? text : "";
+  try{
+    if (text && !caption){ for (const part of chunk(Array.from(text), 4000)) await api("sendMessage", {chat_id:tg.chatId, text:part.join("")}); }
+    for (const g of chunk(photos, 10)){ await sendGroup("photo", g, caption); caption = ""; }
+    for (const g of chunk(docs, 10)){ await sendGroup("document", g, caption); caption = ""; }
+    const parts = [];
+    if (photos.length) parts.push(photos.length+" зобр.");
+    if (docs.length) parts.push(docs.length+" файл.");
+    if (text) parts.push("текст");
+    log("ok", "✓ Надіслано: "+parts.join(", "));
+    clearAll();
+  }catch(e){
+    log("bad", "Не вдалося: "+e.message+". Нічого не очищено, можна спробувати ще раз.");
+  }finally{
+    busy = false; $("dzSend").disabled = false; $("dzSend").textContent = "Надіслати";
+  }
+}
+$("dzSend").onclick = send;
+$("dzText").addEventListener("keydown", e=>{ if (e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); send(); } });
+try{ $("dzRaw").checked = localStorage.getItem("fp_tgRaw")==="1"; }catch(e){}
+$("dzRaw").onchange = () => { try{ localStorage.setItem("fp_tgRaw", $("dzRaw").checked ? "1" : "0"); }catch(e){} };
+setupNote();
+if (!tg.token || !tg.chatId) showSetup(true);
 })();
 </script>
 

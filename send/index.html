@@ -1,0 +1,212 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Передати</title>
+<meta name="theme-color" content="#0E725B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* One small screen: message box, attachments, send. Bot setup sits behind the gear and opens by itself until the bot is connected. */
+:root{--bg:#F4F6F4;--surface:#FFFFFF;--surface-2:#EEF2EF;--line:#DFE6E2;--fg:#192F2C;--muted:#627470;--work:#0E725B;--work-soft:#E8F6EF;--danger:#B3261E;
+  --font:"Inter","Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root{--bg:#0F1614;--surface:#17201D;--surface-2:#202B27;--line:#2C3833;--fg:#E4ECE8;--muted:#98A8A1;--work:#5CC9A7;--work-soft:#173A31;--danger:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.45;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 16px}
+button:disabled{opacity:.5}
+input,textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px}
+header h1{font-size:20px;margin:0;flex:1}
+header .logo{width:32px;height:32px;border-radius:9px;background:var(--work);color:#fff;display:grid;place-items:center}
+header button{border:0;background:transparent;padding:8px}
+main{flex:1;display:flex;flex-direction:column;gap:12px;padding:0 16px 16px;max-width:640px;width:100%;margin:0 auto}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.setup ol{margin:0;padding-left:20px;font-size:14px;color:var(--muted)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.status{font-size:14px;color:var(--muted)}
+.status.ok{color:var(--work)}.status.bad{color:var(--danger)}
+textarea{min-height:120px;resize:vertical}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.file{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;font-size:12px;text-align:center;color:var(--muted)}
+.file img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.file .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;color:var(--fg)}
+.file .x{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--surface);z-index:1}
+.file .x .icon{width:14px;height:14px}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
+.check input{width:20px;height:20px;accent-color:var(--work);margin:0}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;max-width:640px;width:100%;margin:0 auto}
+.send{flex:1;background:var(--work);border-color:var(--work);color:#fff;font-weight:600;font-size:17px;padding:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+@media (prefers-color-scheme: dark){.send{color:#0F1614}}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:0 auto;max-width:480px;background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.bad{background:var(--danger);color:#fff}
+.done{text-align:center;color:var(--work);font-weight:600;padding:20px 0 0}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></symbol>
+</svg>
+<header>
+  <span class="logo"><svg class="icon"><use href="#i-send"/></svg></span>
+  <h1>Передати</h1>
+  <button id="btnSetup" aria-label="Налаштування бота" title="Налаштування бота"><svg class="icon"><use href="#i-gear"/></svg></button>
+</header>
+<main>
+  <section class="setup" id="setup" hidden>
+    <b>Підключення бота</b>
+    <ol><li>У Telegram відкрий <b>@BotFather</b>, надішли /newbot.</li><li>Встав токен нижче й збережи.</li><li>Напиши своєму боту /start і натисни «Знайти мій чат».</li></ol>
+    <div class="row"><input type="password" id="tok" placeholder="Токен бота" autocomplete="off"><button id="btnSave" style="flex:0 0 auto">Зберегти</button></div>
+    <div class="row"><button id="btnFind">Знайти мій чат</button><button id="btnTest">Тест</button></div>
+    <div class="status" id="setupNote"></div>
+  </section>
+  <textarea id="text" placeholder="Посилання, текст або підпис" aria-label="Текст"></textarea>
+  <div class="files" id="files"></div>
+  <button class="add" id="btnAdd"><svg class="icon"><use href="#i-clip"/></svg>Додати файли</button>
+  <input type="file" id="picker" multiple hidden>
+  <label class="check"><input type="checkbox" id="raw">Без стиснення (як файли)</label>
+  <div class="done" id="done" hidden>✓ Надіслано в Telegram</div>
+</main>
+<div class="foot"><button class="send" id="btnSend">Надіслати<svg class="icon"><use href="#i-send"/></svg></button></div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "fp_tg";
+let tg = {}; try{ tg = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){}
+const saveTg = () => { try{ localStorage.setItem(KEY, JSON.stringify(tg)); }catch(e){} };
+const ready = () => !!(tg.token && tg.chatId);
+const PHOTO_TYPES = ["image/png","image/jpeg","image/webp"], PHOTO_MAX = 10*1024*1024, FILE_MAX = 50*1024*1024;
+let items = [], busy = false, inboxKeys = [];
+
+function toast(t, bad){
+  const el = document.createElement("div"); el.className = "toast"+(bad?" bad":""); el.setAttribute("role", bad?"alert":"status"); el.textContent = t;
+  document.body.append(el); setTimeout(()=>el.remove(), bad ? 7000 : 3000);
+}
+/* setup */
+function note(msg, cls){
+  const el = $("setupNote");
+  el.textContent = msg || (!tg.token ? "Токен ще не збережено." : !tg.chatId ? "Токен збережено. Напиши боту /start і натисни «Знайти мій чат»." : "Підключено: "+(tg.chatName||tg.chatId)+".");
+  el.className = "status "+(cls || (ready() && !msg ? "ok" : ""));
+  $("tok").placeholder = tg.token ? "Збережено (••••"+tg.token.slice(-4)+")" : "Токен бота";
+}
+$("btnSetup").onclick = () => { $("setup").hidden = !$("setup").hidden; note(); };
+$("btnSave").onclick = () => { const v = $("tok").value.trim(); if (!v) return; if (v!==tg.token) tg = {token:v}; saveTg(); $("tok").value = ""; note(); };
+async function api(method, body){
+  if (!tg.token) throw new Error("немає токена бота");
+  const fd = body instanceof FormData ? body : Object.entries(body||{}).reduce((f,[k,v])=>(f.append(k,v),f), new FormData());
+  let r; try{ r = await fetch("https://api.telegram.org/bot"+tg.token+"/"+method, {method:"POST", body:fd}); }
+  catch(e){ throw new Error("немає зв'язку з api.telegram.org"); }
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if (!j || !j.ok) throw new Error((j && j.description) || ("HTTP "+r.status));
+  return j.result;
+}
+$("btnFind").onclick = async () => {
+  note("Шукаю…");
+  try{
+    const ups = await api("getUpdates", {limit:"100"});
+    const m = ups.map(u=>u.message||u.edited_message).filter(m=>m&&m.chat&&m.chat.type==="private").pop();
+    if (!m){ note("Не бачу повідомлень. Напиши боту /start і спробуй ще раз.", "bad"); return; }
+    tg.chatId = String(m.chat.id); tg.chatName = [m.chat.first_name,m.chat.last_name].filter(Boolean).join(" ") || m.chat.username || "";
+    saveTg(); note(); if (ready()) setTimeout(()=>{ $("setup").hidden = true; }, 1200);
+  }catch(e){ note("Помилка: "+e.message, "bad"); }
+};
+$("btnTest").onclick = async () => { try{ await api("sendMessage", {chat_id:tg.chatId||"", text:"✅ «Передати» на телефоні підключено"}); note("Тест надіслано."); }catch(e){ note("Помилка: "+e.message, "bad"); } };
+
+/* attachments */
+function add(list){
+  for (const f of list){
+    if (!f || !f.size) continue;
+    if (f.size > FILE_MAX){ toast((f.name||"Файл")+": понад 50 МБ, бот такий не надішле", true); continue; }
+    items.push({file:f, url:f.type.startsWith("image/") ? URL.createObjectURL(f) : null});
+  }
+  render();
+}
+function render(){
+  const box = $("files"); box.textContent = "";
+  items.forEach(it=>{
+    const d = document.createElement("div"); d.className = "file";
+    if (it.url){ const im = document.createElement("img"); im.src = it.url; im.alt = ""; d.append(im); }
+    else { d.insertAdjacentHTML("beforeend", '<svg class="icon"><use href="#i-file"/></svg>'); const n = document.createElement("span"); n.className = "fn"; n.textContent = it.file.name; d.append(n); }
+    const x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label","Прибрати"); x.innerHTML = '<svg class="icon"><use href="#i-x"/></svg>';
+    x.onclick = () => { if (it.url) URL.revokeObjectURL(it.url); items = items.filter(i=>i!==it); render(); };
+    d.append(x); box.append(d);
+  });
+  $("done").hidden = true;
+}
+$("btnAdd").onclick = () => $("picker").click();
+$("picker").onchange = () => { add($("picker").files); $("picker").value = ""; };
+document.addEventListener("paste", e=>{ const fs = Array.from((e.clipboardData&&e.clipboardData.files)||[]); if (fs.length){ e.preventDefault(); add(fs); } });
+
+/* things shared from other apps (Android "Поділитися") */
+async function loadInbox(){
+  if (!("caches" in window)) return;
+  try{
+    const box = await caches.open("share-inbox");
+    const keys = await box.keys();
+    const metas = keys.filter(k=>k.url.endsWith(".json"));
+    for (const mk of metas){
+      const meta = await (await box.match(mk)).json();
+      // apps often repeat the same thing in title, text and url: keep each piece once
+      const parts = [];
+      [meta.text, meta.url, meta.title].forEach(v=>{ v = (v||"").trim(); if (v && !parts.some(p=>p.includes(v))) parts.push(v); });
+      const txt = parts.join("\n");
+      if (txt) $("text").value = ($("text").value ? $("text").value+"\n" : "") + txt;
+      const files = [];
+      for (const k of meta.files){
+        const r = await box.match(k); if (!r) continue;
+        const blob = await r.blob();
+        files.push(new File([blob], decodeURIComponent(r.headers.get("X-Name")||"file"), {type:blob.type}));
+      }
+      add(files);
+      inboxKeys.push(mk, ...meta.files);
+    }
+    for (const k of inboxKeys) await box.delete(k);
+    inboxKeys = [];
+    if (metas.length) history.replaceState(null, "", "./");
+  }catch(e){}
+}
+
+/* send */
+const chunk = (a,n) => a.reduce((r,x,i)=>(i%n ? r[r.length-1].push(x) : r.push([x]), r), []);
+async function group(kind, files, caption){
+  const fd = new FormData(); fd.append("chat_id", tg.chatId);
+  if (files.length===1){ const f = files[0]; fd.append(kind==="photo"?"photo":"document", f, f.name); if (caption) fd.append("caption", caption); return api(kind==="photo"?"sendPhoto":"sendDocument", fd); }
+  const media = files.map((f,i)=>{ fd.append("f"+i, f, f.name); const m = {type:kind, media:"attach://f"+i}; if (i===0 && caption) m.caption = caption; return m; });
+  fd.append("media", JSON.stringify(media)); return api("sendMediaGroup", fd);
+}
+async function send(){
+  if (busy) return;
+  const text = $("text").value.trim();
+  if (!items.length && !text){ toast("Нема чого надсилати."); return; }
+  if (!ready()){ $("setup").hidden = false; note(); toast("Спершу підключи бота.", true); return; }
+  busy = true; $("btnSend").disabled = true;
+  const raw = $("raw").checked, files = items.map(i=>i.file);
+  const photos = raw ? [] : files.filter(f=>PHOTO_TYPES.includes(f.type) && f.size<=PHOTO_MAX), docs = files.filter(f=>!photos.includes(f));
+  let caption = files.length && text.length<=1024 ? text : "";
+  try{
+    if (text && !caption) for (const p of chunk(Array.from(text), 4000)) await api("sendMessage", {chat_id:tg.chatId, text:p.join("")});
+    for (const g of chunk(photos,10)){ await group("photo", g, caption); caption = ""; }
+    for (const g of chunk(docs,10)){ await group("document", g, caption); caption = ""; }
+    items.forEach(i=>i.url && URL.revokeObjectURL(i.url)); items = []; $("text").value = ""; render(); $("done").hidden = false;
+  }catch(e){ toast("Не вдалося: "+e.message+". Нічого не очищено.", true); }
+  finally{ busy = false; $("btnSend").disabled = false; }
+}
+$("btnSend").onclick = send;
+try{ $("raw").checked = localStorage.getItem("fp_tgRaw")==="1"; }catch(e){}
+$("raw").onchange = () => { try{ localStorage.setItem("fp_tgRaw", $("raw").checked?"1":"0"); }catch(e){} };
+$("text").addEventListener("input", ()=>{ $("done").hidden = true; });
+note(); if (!ready()) $("setup").hidden = false;
+loadInbox();
+if ("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+})();
+</script>
+</body></html>

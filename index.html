@@ -262,9 +262,9 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
     <section class="card">
       <div class="card-head"><h2>Сьогодні</h2></div>
       <div class="totals">
-        <div><b id="totFocus">0:00</b><span>годин фокусу</span></div>
-        <div><b id="totPomos">0</b><span>помодоро</span></div>
-        <div><b id="totTasks">0</b><span>задач закрито</span></div>
+        <div><b id="totFocus">0:00</b><span>Фокус, год</span></div>
+        <div><b id="totPomos">0</b><span>Помодоро</span></div>
+        <div><b id="totTasks">0</b><span>Закрито</span></div>
       </div>
       <div id="logList" style="display:flex;flex-direction:column;gap:10px"></div>
     </section>
@@ -840,7 +840,7 @@ function renderLog(){
   $("logList").innerHTML = rows.length ? rows.map(([id,v])=>
     '<div class="logrow"><div class="top"><span>'+esc(v.name)+(doneIds.has(id)?' <span class="done-mark">✓ закрито</span>':"")+'</span><span class="num">'+fmtDur(v.ms)+'</span></div>'+
     '<div class="bar"><i style="width:'+Math.max(3, v.ms/max*100).toFixed(1)+'%"></i></div></div>').join("")
-    : '<div class="hint">Тут з’явиться, скільки часу ти провів у кожній задачі. Обери задачу й натисни «Старт».</div>';
+    : "";
 }
 function renderMode(){
   $("tokenBox").hidden = mode!=="token";

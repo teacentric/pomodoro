@@ -5,7 +5,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: top bar; left column (timer + current task, Todoist tasks), right column (today's stats, Telegram).
    Settings open in a dialog; short messages appear as toasts in the corner. */
@@ -41,7 +41,8 @@ button:disabled{opacity:.5;cursor:default}
 input,textarea,select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 .num{font-variant-numeric:tabular-nums}
 .icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ibtn{display:inline-flex;align-items:center;gap:8px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1}
+.topbar .ibtn{height:40px;padding:0 14px}
 .hint{font-size:13px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin:0;max-width:70ch}
 .note code{font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px}
@@ -50,7 +51,7 @@ input,textarea,select{font:inherit;color:inherit;background:var(--surface);borde
 .topbar{max-width:1320px;margin:0 auto 20px;display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand .logo{width:34px;height:34px;border-radius:9px;background:var(--work);color:#fff;display:grid;place-items:center}
-.brand .logo .icon{width:20px;height:20px}
+.brand .logo .icon{width:20px;height:20px;transform:translateY(-1px)}
 .brand h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .today{font-size:13px;color:var(--muted)}
 .topbar .spacer{flex:1}
@@ -299,7 +300,6 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
 
 <header class="topbar">
   <div class="brand"><span class="logo"><svg class="icon"><use href="#i-timer"/></svg></span><h1>Фокус-помодоро</h1></div>
-  <span class="today" id="todayLabel"></span>
   <span class="spacer"></span>
   <button class="ibtn" id="btnMini" title="Маленьке вікно поверх інших вікон"><svg class="icon"><use href="#i-pip"/></svg>Міні-вікно</button>
   <button class="ibtn" id="btnFocusMode" title="Режим фокусу (F)"><svg class="icon"><use href="#i-scan"/></svg>Режим фокусу</button>
@@ -1088,7 +1088,7 @@ $("btnDefaults").onclick = () => {
   cfg.autoBreak = DEF.autoBreak; cfg.autoWork = DEF.autoWork; store.set("cfg", cfg);
   syncCfgInputs(); saveState(); render(); toast("Стандартні налаштування повернуто");
 };
-try{ $("todayLabel").textContent = new Date().toLocaleDateString("uk-UA", {weekday:"long", day:"numeric", month:"long"}); }catch(e){}
+
 
 /* ---------- mini window ---------- */
 let pip = null;

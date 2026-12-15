@@ -439,6 +439,15 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <div class="status" id="syncNote"></div>
       </div>
     </details>
+    <details class="sec" id="secSheet">
+      <summary>Журнал у Таблиці<span class="st" id="shSum"></span></summary>
+      <div class="in">
+        <p class="note">Кожен відрізок роботи (задача, початок, кінець, хвилини) пишеться рядком у вкладку «pomodoro» вашої Google Таблиці. Без цього журнал живе лише в цьому браузері 14 днів.</p>
+        <div class="token-row"><input type="password" id="shUrl" placeholder="URL вебзастосунку Apps Script" autocomplete="off"><button id="shSave">Зберегти</button></div>
+        <div class="token-row"><button id="shAll">Надіслати всю історію з браузера</button></div>
+        <div class="status" id="shStatus"></div>
+      </div>
+    </details>
     <details class="sec" id="secTg">
       <summary>Telegram<span class="st" id="tgSum"></span></summary>
       <div class="in">
@@ -585,11 +594,53 @@ function closeSegment(at){
     if (ms >= 5000){
       const e = {id:uid(), day:dayKey(new Date(S.segStart)), taskId:S.task?S.task.id:null, taskName:S.task?S.task.name:"Без задачі",
                  priority:S.task?S.task.priority:"", start:S.segStart, end:at, ms, kind:"work"};
-      LOG.push(e); saveLog(); pushDb(e);
+      LOG.push(e); saveLog(); pushDb(e); queueSheet([e]);
     }
   }
   S.segStart = (S.running && S.phase==="work") ? at : null;
 }
+/* ---------- Google Sheet log (Apps Script web app; URL only in this browser) ---------- */
+let SH = Object.assign({url:"", queue:[]}, store.get("sheet", {}));
+const saveSh = () => store.set("sheet", SH);
+function shShow(text, ok){
+  $("shStatus").textContent = text; $("shStatus").className = "status" + (ok ? " ok" : "");
+  $("shSum").textContent = SH.url ? (SH.queue.length ? "у черзі "+SH.queue.length : "підключено") : "";
+}
+function queueSheet(rows){
+  const have = new Set(SH.queue.map(r=>r.id));
+  rows.forEach(r => { if (!have.has(r.id)) SH.queue.push(r); });
+  saveSh(); flushSheet();
+}
+let shBusy = false;
+async function flushSheet(){
+  if (!SH.url || !SH.queue.length || shBusy) { shShow(SH.url ? "Усе записано" : "Не підключено", !!SH.url); return; }
+  shBusy = true;
+  const batch = SH.queue.slice(0, 200);
+  try{
+    const r = await fetch(SH.url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({rows:batch})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "помилка скрипта");
+    const sent = new Set(j.ids || batch.map(b=>b.id));
+    SH.queue = SH.queue.filter(q => !sent.has(q.id)); saveSh();
+    shShow("Записано в Таблицю о "+new Date().toTimeString().slice(0,5), true);
+    shBusy = false;
+    if (SH.queue.length) flushSheet();
+  }catch(err){
+    shBusy = false;
+    shShow("Не вдалося записати ("+err.message+"). Спробую знову з наступним відрізком", false);
+  }
+}
+$("shSave").onclick = () => {
+  const v = $("shUrl").value.trim(); if (!v) return;
+  if (!/^https:\/\/script\.google\.com\//.test(v)) { shShow("Це має бути посилання script.google.com/…/exec", false); return; }
+  SH.url = v; saveSh(); $("shUrl").value = ""; $("shUrl").placeholder = "URL збережено. Встав новий, щоб замінити";
+  toast("Журнал підключено"); queueSheet(LOG.filter(e=>e.day===dayKey()));
+};
+$("shAll").onclick = () => { if (!SH.url) { shShow("Спершу збережіть URL", false); return; } queueSheet(LOG.slice()); };
+if (SH.url) $("shUrl").placeholder = "URL збережено. Встав новий, щоб замінити";
+setTimeout(flushSheet, 1500);
+window.fpSheet = { queue: queueSheet, flush: flushSheet };
+
 function pushDb(e){
   if (!db) return;
   db.collection("sessions").doc(e.id).set(e).then(()=>{ $("syncNote").textContent = "Збережено в хмарі"; })

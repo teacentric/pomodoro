@@ -1392,8 +1392,12 @@ async function call(body){
 }
 
 /* destination switch */
-function setDest(d){
-  if (d === "world" && cfg.world === false){ toast("Нотатник світу ще не підключений у скрипті (WORLD_TOKEN і WORLD_DB)."); return; }
+async function setDest(d){
+  // «Світ» was not set up at the last check: ask the relay again, it may have been set up since.
+  if (d === "world" && cfg.world === false){
+    if (ready()){ try{ const j = await call({action:"ping"}); cfg.world = !!j.world; save("fp_notion", cfg); setupNote(); }catch(e){} }
+    if (cfg.world === false){ toast("Нотатник світу ще не підключений у скрипті (WORLD_TOKEN і WORLD_DB)."); return; }
+  }
   dest = d; save("fp_dest", d); render();
   if (d !== "tg"){ renderList(); const r = load(recKey(d), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
   $("dzText").focus();

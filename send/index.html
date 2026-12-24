@@ -46,10 +46,26 @@ textarea{min-height:120px;resize:vertical}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:0 auto;max-width:480px;background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.bad{background:var(--danger);color:#fff}
 .done{text-align:center;color:var(--work);font-weight:600;padding:20px 0 0}
+/* Where «Надіслати» goes */
+.dest{display:flex;gap:2px;background:var(--surface-2);border-radius:12px;padding:3px}
+.dest button{flex:1;border:0;background:transparent;padding:9px 6px;font-size:15px;border-radius:10px;color:var(--muted)}
+.dest button[aria-checked="true"]{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.setup hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.recent{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.recent .hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
+.recent .hd .grow{flex:1}
+.recent .hd button{border:0;background:transparent;padding:4px}
+.n-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}
+.n-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-item .w{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.n-item.wait .t{color:var(--muted);font-style:italic}
+.n-empty{font-size:14px;color:var(--muted);padding:6px 4px}
+.n-off{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></symbol>
@@ -57,7 +73,7 @@ textarea{min-height:120px;resize:vertical}
 <header>
   <span class="logo"><svg class="icon"><use href="#i-send"/></svg></span>
   <h1>Передати</h1>
-  <button id="btnSetup" aria-label="Налаштування бота" title="Налаштування бота"><svg class="icon"><use href="#i-gear"/></svg></button>
+  <button id="btnSetup" aria-label="Налаштування" title="Налаштування"><svg class="icon"><use href="#i-gear"/></svg></button>
 </header>
 <main>
   <section class="setup" id="setup" hidden>
@@ -66,13 +82,29 @@ textarea{min-height:120px;resize:vertical}
     <div class="row"><input type="password" id="tok" placeholder="Токен бота" autocomplete="off"><button id="btnSave" style="flex:0 0 auto">Зберегти</button></div>
     <div class="row"><button id="btnFind">Знайти мій чат</button><button id="btnTest">Тест</button></div>
     <div class="status" id="setupNote"></div>
+    <hr>
+    <b>Нотатки в Notion</b>
+    <input type="url" id="nUrl" placeholder="Адреса скрипта …/exec" autocomplete="off">
+    <div class="row"><input type="password" id="nKey" placeholder="Ключ (SECRET зі скрипта)" autocomplete="off"><button id="nSave" style="flex:0 0 auto">Зберегти</button></div>
+    <div class="row"><button id="nTest">Перевірити</button></div>
+    <div class="status" id="nSetupNote"></div>
   </section>
+  <div class="dest" id="dest" role="radiogroup" aria-label="Куди надіслати">
+    <button role="radio" data-dest="tg" aria-checked="true">Telegram</button>
+    <button role="radio" data-dest="notes" aria-checked="false">Нотатки</button>
+    <button role="radio" data-dest="world" aria-checked="false">Світ</button>
+  </div>
+  <div class="n-off" id="nOff" hidden>Нотатки в Notion ще не підключені на цьому телефоні.<button id="nOpen">Підключити Notion</button></div>
   <textarea id="text" placeholder="Посилання, текст або підпис" aria-label="Текст"></textarea>
   <div class="files" id="files"></div>
   <button class="add" id="btnAdd"><svg class="icon"><use href="#i-clip"/></svg>Додати файли</button>
   <input type="file" id="picker" multiple hidden>
-  <label class="check"><input type="checkbox" id="raw">Без стиснення (як файли)</label>
+  <label class="check" id="rawLbl"><input type="checkbox" id="raw">Без стиснення (як файли)</label>
   <div class="done" id="done" hidden>✓ Надіслано в Telegram</div>
+  <div class="recent" id="recent" hidden>
+    <div class="hd"><span id="rTitle">Останні</span><span class="grow"></span><span id="rNote"></span><button id="rRefresh" aria-label="Оновити список"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+    <div id="rList"></div>
+  </div>
 </main>
 <div class="foot"><button class="send" id="btnSend">Надіслати<svg class="icon"><use href="#i-send"/></svg></button></div>
 
@@ -87,6 +119,7 @@ const ready = () => !!(tg.token && tg.chatId);
 const PHOTO_TYPES = ["image/png","image/jpeg","image/webp"], PHOTO_MAX = 10*1024*1024, FILE_MAX = 50*1024*1024;
 let items = [], busy = false, inboxKeys = [];
 
+window.fpToast = (t, bad) => toast(t, bad);
 function toast(t, bad){
   const el = document.createElement("div"); el.className = "toast"+(bad?" bad":""); el.setAttribute("role", bad?"alert":"status"); el.textContent = t;
   document.body.append(el); setTimeout(()=>el.remove(), bad ? 7000 : 3000);
@@ -123,6 +156,7 @@ $("btnTest").onclick = async () => { try{ await api("sendMessage", {chat_id:tg.c
 
 /* attachments */
 function add(list){
+  if (list && list.length && window.fpDest && window.fpDest() !== "tg"){ window.fpSetDest("tg"); toast("Файли й картинки йдуть лише в Telegram, тому я перемкнув на Telegram."); }
   for (const f of list){
     if (!f || !f.size) continue;
     if (f.size > FILE_MAX){ toast((f.name||"Файл")+": понад 50 МБ, бот такий не надішле", true); continue; }
@@ -184,6 +218,7 @@ async function group(kind, files, caption){
   fd.append("media", JSON.stringify(media)); return api("sendMediaGroup", fd);
 }
 async function send(){
+  if (window.fpDest && window.fpDest() !== "tg" && window.fpNotes) return window.fpNotes.send();
   if (busy) return;
   const text = $("text").value.trim();
   if (!items.length && !text){ toast("Нема чого надсилати."); return; }
@@ -196,7 +231,7 @@ async function send(){
     if (text && !caption) for (const p of chunk(Array.from(text), 4000)) await api("sendMessage", {chat_id:tg.chatId, text:p.join("")});
     for (const g of chunk(photos,10)){ await group("photo", g, caption); caption = ""; }
     for (const g of chunk(docs,10)){ await group("document", g, caption); caption = ""; }
-    items.forEach(i=>i.url && URL.revokeObjectURL(i.url)); items = []; $("text").value = ""; render(); $("done").hidden = false;
+    items.forEach(i=>i.url && URL.revokeObjectURL(i.url)); items = []; $("text").value = ""; render(); $("done").textContent = "✓ Надіслано в Telegram"; $("done").hidden = false;
   }catch(e){ toast("Не вдалося: "+e.message+". Нічого не очищено.", true); }
   finally{ busy = false; $("btnSend").disabled = false; }
 }
@@ -204,9 +239,153 @@ $("btnSend").onclick = send;
 try{ $("raw").checked = localStorage.getItem("fp_tgRaw")==="1"; }catch(e){}
 $("raw").onchange = () => { try{ localStorage.setItem("fp_tgRaw", $("raw").checked?"1":"0"); }catch(e){} };
 $("text").addEventListener("input", ()=>{ $("done").hidden = true; });
-note(); if (!ready()) $("setup").hidden = false;
+note();
+// open the setup by itself only when the selected destination is not connected yet
+setTimeout(() => { const d = window.fpDest ? window.fpDest() : "tg"; if (d === "tg" ? !ready() : !(window.fpNotes && window.fpNotes.ready())) $("setup").hidden = false; }, 0);
 loadInbox();
 if ("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+})();
+</script>
+<script>
+/* Notes: «Нотатки» and «Світ» add a short text note to Notion through the Apps Script relay
+   (notion-relay/notes_relay.gs). Same settings, queue and cache keys as the desktop app. */
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
+const save = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const toast = (t, bad) => window.fpToast && window.fpToast(t, bad);
+const NAMES = {notes:"Нотатки", world:"Світ"};
+let cfg = load("fp_notion", {}), queue = load("fp_nqueue", []), dest = load("fp_dest", "tg");
+let flushing = false, retryTimer = null, lastErr = "";
+const ready = () => !!(cfg.url && cfg.key);
+const recKey = t => "fp_nrec_"+t;
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+async function call(body){
+  let r;
+  try{ r = await fetch(cfg.url, {method:"POST", body:JSON.stringify(Object.assign({key:cfg.key}, body))}); }
+  catch(e){ const er = new Error("немає зв'язку зі скриптом"); er.net = true; throw er; }
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if (!j) throw new Error("скрипт відповів не JSON (HTTP "+r.status+")");
+  if (!j.ok) throw new Error(j.error === "wrong key" ? "неправильний ключ" : (j.error || "помилка скрипта"));
+  return j;
+}
+async function setDest(d){
+  if (d === "world" && cfg.world === false){
+    if (ready()){ try{ const j = await call({action:"ping"}); cfg.world = !!j.world; save("fp_notion", cfg); nNote(); }catch(e){} }
+    if (cfg.world === false){ toast("Нотатник світу ще не підключений у скрипті (WORLD_TOKEN і WORLD_DB).", true); return; }
+  }
+  dest = d; save("fp_dest", d); render();
+  if (d !== "tg"){ renderList(); const r = load(recKey(d), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
+}
+window.fpDest = () => dest;
+window.fpSetDest = setDest;
+$("dest").addEventListener("click", e => { const b = e.target.closest("button[data-dest]"); if (b) setDest(b.dataset.dest); });
+
+function render(){
+  for (const b of $("dest").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.dest === dest));
+  const tg = dest === "tg";
+  $("btnAdd").hidden = !tg; $("rawLbl").hidden = !tg; $("files").hidden = !tg;
+  $("text").placeholder = tg ? "Посилання, текст або підпис" : (dest === "world" ? "Ідея для світу…" : "Швидка нотатка… (перший рядок стане назвою)");
+  $("recent").hidden = tg; $("done").hidden = true;
+  $("nOff").hidden = tg || ready();
+}
+
+function send(){
+  const text = $("text").value.trim();
+  if (!text){ toast("Нема чого зберігати: напиши нотатку."); return; }
+  if (!ready()){ $("setup").hidden = false; nNote(); toast("Спершу підключи Notion.", true); return; }
+  queue.push({id:uid(), target:dest, text, ts:Date.now()}); save("fp_nqueue", queue);
+  $("text").value = "";
+  $("done").textContent = "✓ Збережено: "+NAMES[dest]; $("done").hidden = false;
+  renderList(); flush();
+}
+async function flush(){
+  if (flushing || !queue.length || !ready()) return;
+  flushing = true; clearTimeout(retryTimer);
+  const touched = new Set();
+  try{
+    while (queue.length){
+      const it = queue[0];
+      const j = await call({action:"add", target:it.target, text:it.text, id:it.id});
+      queue.shift(); save("fp_nqueue", queue); touched.add(it.target);
+      const r = load(recKey(it.target), {at:0, items:[]});
+      r.items.unshift({title:it.text.split(/\r?\n/)[0].slice(0,200), created:new Date(it.ts).toISOString(), url:j.url});
+      r.items = r.items.slice(0, 20); save(recKey(it.target), r);
+      lastErr = ""; renderList();
+    }
+  }catch(e){
+    if (e.message !== lastErr && !e.net) toast("Нотатка поки не дійшла в Notion: "+e.message+". Вона чекає в черзі.", true);
+    lastErr = e.message; renderList();
+    retryTimer = setTimeout(flush, 30000);
+  }finally{ flushing = false; }
+  touched.forEach(t => { if (t === dest) refresh(); });
+}
+async function refresh(){
+  if (!ready() || dest === "tg") return;
+  const t = dest; $("rNote").textContent = "оновлюю…";
+  try{ const j = await call({action:"recent", target:t, limit:15}); save(recKey(t), {at:Date.now(), items:j.items}); $("rNote").textContent = ""; }
+  catch(e){ $("rNote").textContent = e.net ? "офлайн" : "помилка"; }
+  if (t === dest) renderList();
+}
+const when = iso => {
+  const d = new Date(iso), now = new Date(), p = n => String(n).padStart(2,"0"), hm = p(d.getHours())+":"+p(d.getMinutes());
+  if (d.toDateString() === now.toDateString()) return hm;
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  return d.toDateString() === y.toDateString() ? "вчора "+hm : p(d.getDate())+"."+p(d.getMonth()+1);
+};
+function renderList(){
+  if (dest === "tg") return;
+  const box = $("rList"); box.textContent = "";
+  $("rTitle").textContent = "Останні: "+NAMES[dest];
+  for (const q of queue.filter(q => q.target === dest).slice().reverse()){
+    const row = document.createElement("div"); row.className = "n-item wait";
+    const t = document.createElement("span"); t.className = "t"; t.textContent = q.text.split(/\r?\n/)[0];
+    const w = document.createElement("span"); w.className = "w"; w.textContent = lastErr ? "у черзі" : "надсилаю";
+    row.append(t, w); box.append(row);
+  }
+  for (const it of (load(recKey(dest), {items:[]}).items || [])){
+    const a = document.createElement("a"); a.className = "n-item"; a.href = it.url || "#"; a.target = "_blank"; a.rel = "noopener";
+    const t = document.createElement("span"); t.className = "t"; t.textContent = it.title || "(без назви)";
+    const w = document.createElement("span"); w.className = "w"; w.textContent = when(it.created);
+    a.append(t, w); box.append(a);
+  }
+  if (!box.childNodes.length){ const e = document.createElement("div"); e.className = "n-empty"; e.textContent = ready() ? "Тут з'являться твої нотатки." : "Спершу підключи Notion у налаштуваннях."; box.append(e); }
+}
+$("rRefresh").onclick = refresh;
+$("nOpen").onclick = () => { $("setup").hidden = false; nNote(); $("nUrl").scrollIntoView({block:"center"}); };
+
+/* settings */
+function nNote(msg, cls){
+  const el = $("nSetupNote");
+  el.textContent = msg || (!ready() ? "Ще не підключено." : "Підключено"+(cfg.world === true ? ": Нотатки і Світ." : cfg.world === false ? ": Нотатки (Світ ще не налаштований)." : ". Натисни «Перевірити»."));
+  el.className = "status "+(cls || (ready() && !msg ? "ok" : ""));
+  $("nKey").placeholder = cfg.key ? "Ключ збережено (••••"+cfg.key.slice(-4)+")" : "Ключ (SECRET зі скрипта)";
+  render();
+}
+$("nUrl").value = cfg.url || "";
+$("nSave").onclick = () => {
+  const u = $("nUrl").value.trim(), k = $("nKey").value.trim();
+  if (u && !/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ nNote("Адреса має починатися з https://script.google.com/", "bad"); return; }
+  cfg.url = u; if (k) cfg.key = k; delete cfg.world; save("fp_notion", cfg); $("nKey").value = "";
+  nNote(); if (ready()) test();
+};
+async function test(){
+  nNote("Перевіряю…");
+  try{ const j = await call({action:"ping"}); cfg.world = !!j.world; save("fp_notion", cfg);
+    if (!j.notes){ nNote("Скрипт відповідає, але NOTES_TOKEN або NOTES_DB не заповнені.", "bad"); return; }
+    nNote(); flush();
+  }catch(e){ nNote("Помилка: "+e.message, "bad"); }
+}
+$("nTest").onclick = test;
+
+window.fpNotes = { send, ready };
+window.addEventListener("online", flush);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+nNote();
+if (dest !== "tg"){ renderList(); const r = load(recKey(dest), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
+flush();
 })();
 </script>
 </body></html>

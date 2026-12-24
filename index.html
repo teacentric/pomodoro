@@ -226,6 +226,23 @@ button.link:hover{color:var(--work);background:transparent}
 .check input{accent-color:var(--work);width:16px;height:16px;margin:0}
 .tg-send{--accent:var(--work)}
 .tg-off{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+/* Where «Надіслати» goes: Telegram or one of the Notion notebooks */
+.dest{display:flex;gap:2px;background:var(--surface-2);border-radius:10px;padding:3px}
+.dest button{border:0;background:transparent;padding:5px 11px;font-size:13px;border-radius:8px;color:var(--muted)}
+.dest button:hover{color:var(--fg);background:transparent}
+.dest button[aria-checked="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.n-logo{width:28px;height:28px;border-radius:7px;background:var(--fg);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:15px}
+.n-logo.world{background:var(--long);color:#fff}
+.n-recent{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.n-recent .hd{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.n-recent .hd .grow{flex:1}
+.n-recent .hd button{border:0;background:transparent;padding:3px;color:var(--muted)}
+.n-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:5px 6px;border-radius:8px;color:inherit;text-decoration:none;font-size:13.5px}
+a.n-item:hover{background:var(--surface-2)}
+.n-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n-item .w{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.n-item.wait .t{color:var(--muted);font-style:italic}
+.n-empty{font-size:13px;color:var(--muted);padding:4px 6px}
 
 /* Settings dialog */
 dialog.settings{border:1px solid var(--line);border-radius:var(--r-card);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--surface);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.18)}
@@ -365,7 +382,16 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
 
     <section class="card" id="dropPanel" aria-label="Надіслати в Telegram">
       <div class="card-head">
-        <h2><span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram</h2>
+        <h2 id="dropTitle"><span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram</h2>
+        <div class="dest" id="dest" role="radiogroup" aria-label="Куди надіслати">
+          <button role="radio" data-dest="tg" aria-checked="true">Telegram</button>
+          <button role="radio" data-dest="notes" aria-checked="false">Нотатки</button>
+          <button role="radio" data-dest="world" aria-checked="false">Світ</button>
+        </div>
+      </div>
+      <div class="tg-off" id="nOff" hidden>
+        <p class="note">Нотатки в Notion ще не підключені. Потрібна адреса скрипта-посередника та ключ.</p>
+        <button id="nOpenSettings">Підключити Notion</button>
       </div>
       <div class="tg-off" id="tgOff" hidden>
         <p class="note">Бот ще не підключений. Це займе дві хвилини.</p>
@@ -375,15 +401,20 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <textarea id="dzText" placeholder="Повідомлення або посилання…" aria-label="Текст повідомлення"></textarea>
         <div class="bar2">
           <button class="attach" id="dzAttach" title="Додати файли"><svg class="icon"><use href="#i-clip"/></svg></button>
-          <span class="hint">Перетягни файл або Ctrl+V</span>
+          <span class="hint" id="dzHint">Перетягни файл або Ctrl+V</span>
         </div>
       </div>
       <input type="file" id="dzFile" multiple hidden>
       <div class="files" id="dzItems"></div>
       <div class="tg-row">
-        <label class="check" for="dzRaw"><input type="checkbox" id="dzRaw">Без стиснення</label>
+        <label class="check" for="dzRaw" id="dzRawLbl"><input type="checkbox" id="dzRaw">Без стиснення</label>
         <span class="grow"></span>
         <button class="primary tg-send ibtn" id="dzSend">Надіслати<svg class="icon"><use href="#i-send"/></svg></button>
+      </div>
+      <div class="n-recent" id="nRecent" hidden>
+        <div class="hd"><span id="nRecentTitle">Останні нотатки</span><span class="grow"></span><span id="nRecentNote"></span>
+          <button id="nRefresh" title="Оновити список" aria-label="Оновити список"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+        <div id="nList"></div>
       </div>
     </section>
   </div>
@@ -423,7 +454,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <dt><kbd>F</kbd></dt><dd>Режим фокусу</dd>
         <dt><kbd>M</kbd></dt><dd>Звук увімк. / вимк.</dd>
         <dt><kbd>Ctrl</kbd>+<kbd>V</kbd></dt><dd>Вставити скріншот у Telegram</dd>
-        <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Надіслати в Telegram</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Надіслати (у Telegram або в нотатки)</dd>
         <dt><kbd>Esc</kbd></dt><dd>Закрити налаштування або вийти з режиму фокусу</dd>
       </dl><p class="note">Не спрацьовують, поки друкуєш у полі.</p></div>
     </details>
@@ -451,6 +482,22 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
             <li>Відкрий свого нового бота й надішли йому <code>/start</code>.</li>
             <li>Натисни «Знайти мій чат», потім «Тестове повідомлення».</li></ol>
           Токен зберігається лише в цьому браузері.</details>
+      </div>
+    </details>
+    <details class="sec" id="secNotion">
+      <summary>Нотатки в Notion<span class="st" id="nSum"></span></summary>
+      <div class="in">
+        <div class="token-row"><input type="url" id="nUrl" placeholder="Адреса скрипта: https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+        <div class="token-row"><input type="password" id="nKey" placeholder="Ключ (SECRET зі скрипта)" autocomplete="off"><button id="nSave">Зберегти</button></div>
+        <div class="controls"><button id="nTest">Перевірити</button></div>
+        <div class="status" id="nSetupNote"></div>
+        <details class="how"><summary>Як підключити</summary>
+          <ol><li>У Notion відкрий <b>Налаштування → Підключення → Розробити інтеграцію</b>, створи внутрішню інтеграцію й скопіюй її секрет.</li>
+            <li>На сторінці «Швидкі нотатки» натисни <b>⋯ → Підключення</b> і додай цю інтеграцію.</li>
+            <li>На <b>script.google.com</b> створи проєкт, встав код <code>notes_relay.gs</code> з репозиторію і заповни властивості скрипта: <code>SECRET</code>, <code>NOTES_TOKEN</code>, <code>NOTES_DB</code>.</li>
+            <li>Deploy → New deployment → Web app: Execute as «Me», Who has access «Anyone». Встав адресу й SECRET вище.</li>
+            <li>Для «Світу» зроби те саме в другому workspace і додай <code>WORLD_TOKEN</code> та <code>WORLD_DB</code>.</li></ol>
+          Адреса й ключ зберігаються лише в цьому браузері.</details>
       </div>
     </details>
   </div>
@@ -1182,7 +1229,7 @@ function setupNote(msg, cls){
   el.textContent = msg || (!tg.token ? "Токен ще не збережено." : !tg.chatId ? "Токен збережено. Напиши боту /start і натисни «Знайти мій чат»." : "Підключено: чат "+(tg.chatName || tg.chatId)+".");
   el.className = "status"+(cls ? " "+cls : (ready() && !msg ? " ok" : ""));
   $("tgSum").textContent = ready() ? "підключено" : "не підключено";
-  $("tgOff").hidden = ready();
+  $("tgOff").hidden = ready() || (window.fpDest && window.fpDest() !== "tg");
   $("dzToken").placeholder = tg.token ? "Токен збережено (••••"+tg.token.slice(-4)+"). Встав новий, щоб замінити" : "Токен бота від @BotFather";
 }
 $("tgOpenSettings").onclick = () => window.fpOpenSettings && window.fpOpenSettings("secTg");
@@ -1218,6 +1265,7 @@ $("dzTest").onclick = async () => {
 
 /* attachments */
 function addFiles(list){
+  if (list && list.length && window.fpDest && window.fpDest() !== "tg"){ window.fpSetDest("tg"); toast("Файли й картинки йдуть лише в Telegram, тому я перемкнув на Telegram."); }
   for (const f0 of list){
     let f = f0;
     if (!f || !f.size) continue;
@@ -1283,6 +1331,7 @@ async function sendGroup(kind, files, caption){
   return api("sendMediaGroup", fd);
 }
 async function send(){
+  if (window.fpDest && window.fpDest() !== "tg" && window.fpNotes) return window.fpNotes.send();
   if (busy) return;
   const text = $("dzText").value.trim();
   if (!items.length && !text){ toast("Нема чого надсилати: встав скріншот, файл або текст."); return; }
@@ -1305,11 +1354,168 @@ async function send(){
   }
 }
 $("dzSend").onclick = send;
-window.fpTg = { add: addFiles, send, count: () => items.length };
+window.fpTg = { add: addFiles, send, count: () => items.length, refresh: () => setupNote() };
 $("dzText").addEventListener("keydown", e=>{ if (e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); send(); } });
 try{ $("dzRaw").checked = localStorage.getItem("fp_tgRaw")==="1"; }catch(e){}
 $("dzRaw").onchange = () => { try{ localStorage.setItem("fp_tgRaw", $("dzRaw").checked ? "1" : "0"); }catch(e){} };
 setupNote();
+})();
+</script>
+<script>
+/* ---------- Notes: «Надіслати» can also add a short note to a Notion notebook ----------
+   The note is saved in this browser first and the box is cleared at once, so there is no waiting.
+   A queue then delivers it through your Google Apps Script relay (notion-relay/notes_relay.gs),
+   because a web page can't call the Notion API directly. */
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const toast = (t,k,ms) => window.fpToast ? window.fpToast(t,k,ms) : null;
+const load = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
+const save = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const NAMES = {notes:"Нотатки", world:"Світ"};
+let cfg = load("fp_notion", {});          // {url, key, world}
+let queue = load("fp_nqueue", []);        // [{id, target, text, ts}]
+let dest = load("fp_dest", "tg");
+let flushing = false, retryTimer = null, lastErr = "";
+const ready = () => !!(cfg.url && cfg.key);
+const recKey = t => "fp_nrec_"+t;
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+async function call(body){
+  let r;
+  try{ r = await fetch(cfg.url, {method:"POST", body:JSON.stringify(Object.assign({key:cfg.key}, body))}); }
+  catch(e){ const er = new Error("немає зв'язку зі скриптом"); er.net = true; throw er; }
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if (!j) throw new Error("скрипт відповів не JSON (HTTP "+r.status+"). Перевір адресу і доступ «Anyone»");
+  if (!j.ok) throw new Error(j.error === "wrong key" ? "неправильний ключ" : (j.error || "помилка скрипта"));
+  return j;
+}
+
+/* destination switch */
+function setDest(d){
+  if (d === "world" && cfg.world === false){ toast("Нотатник світу ще не підключений у скрипті (WORLD_TOKEN і WORLD_DB)."); return; }
+  dest = d; save("fp_dest", d); render();
+  if (d !== "tg"){ renderList(); const r = load(recKey(d), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
+  $("dzText").focus();
+}
+window.fpDest = () => dest;
+window.fpSetDest = setDest;
+$("dest").addEventListener("click", e => { const b = e.target.closest("button[data-dest]"); if (b) setDest(b.dataset.dest); });
+
+function render(){
+  for (const b of $("dest").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.dest === dest));
+  const tg = dest === "tg";
+  $("dropTitle").innerHTML = tg ? '<span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram'
+    : '<span class="n-logo'+(dest==="world" ? " world" : "")+'">'+(dest==="world" ? "С" : "N")+'</span>'+NAMES[dest];
+  $("dropPanel").setAttribute("aria-label", tg ? "Надіслати в Telegram" : "Додати нотатку: "+NAMES[dest]);
+  $("dzAttach").hidden = !tg; $("dzRawLbl").hidden = !tg;
+  $("dzHint").textContent = tg ? "Перетягни файл або Ctrl+V" : "Перший рядок стане назвою · Ctrl+Enter";
+  $("dzText").placeholder = tg ? "Повідомлення або посилання…" : (dest === "world" ? "Ідея для світу…" : "Швидка нотатка…");
+  $("nOff").hidden = tg || ready();
+  $("nRecent").hidden = tg;
+  if (window.fpTg && window.fpTg.refresh) window.fpTg.refresh();
+  $("nSum").textContent = ready() ? "підключено" : "не підключено";
+}
+
+/* sending: queue first, deliver in the background */
+function send(){
+  const text = $("dzText").value.trim();
+  if (!text){ toast("Нема чого зберігати: напиши нотатку."); return; }
+  if (!ready()){ window.fpOpenSettings && window.fpOpenSettings("secNotion"); return; }
+  queue.push({id:uid(), target:dest, text, ts:Date.now()}); save("fp_nqueue", queue);
+  $("dzText").value = ""; $("dzText").focus();
+  toast("Збережено: "+NAMES[dest]);
+  renderList(); flush();
+}
+async function flush(){
+  if (flushing || !queue.length || !ready()) return;
+  flushing = true; clearTimeout(retryTimer);
+  const touched = new Set();
+  try{
+    while (queue.length){
+      const it = queue[0];
+      const j = await call({action:"add", target:it.target, text:it.text, id:it.id});
+      queue.shift(); save("fp_nqueue", queue); touched.add(it.target);
+      const r = load(recKey(it.target), {at:0, items:[]});
+      r.items.unshift({title:it.text.split(/\r?\n/)[0].slice(0,200), created:new Date(it.ts).toISOString(), url:j.url});
+      r.items = r.items.slice(0, 20); save(recKey(it.target), r);
+      lastErr = ""; renderList();
+    }
+  }catch(e){
+    if (e.message !== lastErr && !e.net) toast("Нотатка поки не дійшла в Notion: "+e.message+". Вона чекає в черзі.", "bad", 8000);
+    lastErr = e.message; renderList();
+    retryTimer = setTimeout(flush, 30000);
+  }finally{ flushing = false; }
+  touched.forEach(t => { if (t === dest) refresh(); });
+}
+async function refresh(){
+  if (!ready() || dest === "tg") return;
+  const t = dest;
+  $("nRecentNote").textContent = "оновлюю…";
+  try{ const j = await call({action:"recent", target:t, limit:15}); save(recKey(t), {at:Date.now(), items:j.items}); $("nRecentNote").textContent = ""; }
+  catch(e){ $("nRecentNote").textContent = e.net ? "офлайн" : "помилка"; $("nRecentNote").title = e.message; }
+  if (t === dest) renderList();
+}
+const when = iso => {
+  const d = new Date(iso), now = new Date(), p = n => String(n).padStart(2,"0");
+  const hm = p(d.getHours())+":"+p(d.getMinutes());
+  if (d.toDateString() === now.toDateString()) return hm;
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  if (d.toDateString() === y.toDateString()) return "вчора "+hm;
+  return p(d.getDate())+"."+p(d.getMonth()+1);
+};
+function renderList(){
+  if (dest === "tg") return;
+  const box = $("nList"); box.textContent = "";
+  $("nRecentTitle").textContent = "Останні: "+NAMES[dest];
+  const wait = queue.filter(q => q.target === dest).slice().reverse();
+  for (const q of wait){
+    const row = document.createElement("div"); row.className = "n-item wait"; row.title = lastErr ? "Чекає в черзі: "+lastErr : "Надсилається…";
+    const t = document.createElement("span"); t.className = "t"; t.textContent = q.text.split(/\r?\n/)[0];
+    const w = document.createElement("span"); w.className = "w"; w.textContent = lastErr ? "у черзі" : "надсилаю";
+    row.append(t, w); box.append(row);
+  }
+  for (const it of (load(recKey(dest), {items:[]}).items || [])){
+    const a = document.createElement("a"); a.className = "n-item"; a.href = it.url || "#"; a.target = "_blank"; a.rel = "noopener";
+    const t = document.createElement("span"); t.className = "t"; t.textContent = it.title || "(без назви)"; t.title = it.title || "";
+    const w = document.createElement("span"); w.className = "w"; w.textContent = when(it.created);
+    a.append(t, w); box.append(a);
+  }
+  if (!box.childNodes.length){ const e = document.createElement("div"); e.className = "n-empty"; e.textContent = ready() ? "Тут з'являться твої нотатки." : "Спершу підключи Notion у налаштуваннях."; box.append(e); }
+}
+$("nRefresh").onclick = refresh;
+$("nOpenSettings").onclick = () => window.fpOpenSettings && window.fpOpenSettings("secNotion");
+
+/* settings */
+function setupNote(msg, cls){
+  const el = $("nSetupNote");
+  el.textContent = msg || (!ready() ? "Ще не підключено." : "Підключено"+(cfg.world === true ? ": Нотатки і Світ." : cfg.world === false ? ": Нотатки (Світ ще не налаштований у скрипті)." : ". Натисни «Перевірити»."));
+  el.className = "status"+(cls ? " "+cls : (ready() && !msg ? " ok" : ""));
+  $("nKey").placeholder = cfg.key ? "Ключ збережено (••••"+cfg.key.slice(-4)+"). Встав новий, щоб замінити" : "Ключ (SECRET зі скрипта)";
+  render();
+}
+$("nUrl").value = cfg.url || "";
+$("nSave").onclick = () => {
+  const u = $("nUrl").value.trim(), k = $("nKey").value.trim();
+  if (u && !/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ setupNote("Адреса має починатися з https://script.google.com/", "bad"); return; }
+  cfg.url = u; if (k) cfg.key = k; delete cfg.world; save("fp_notion", cfg); $("nKey").value = "";
+  setupNote(); toast("Налаштування Notion збережено"); if (ready()) test();
+};
+async function test(){
+  setupNote("Перевіряю…");
+  try{ const j = await call({action:"ping"}); cfg.world = !!j.world; save("fp_notion", cfg);
+    if (!j.notes){ setupNote("Скрипт відповідає, але NOTES_TOKEN або NOTES_DB не заповнені.", "bad"); return; }
+    setupNote(); flush();
+  }catch(e){ setupNote("Помилка: "+e.message, "bad"); }
+}
+$("nTest").onclick = test;
+
+window.fpNotes = { send, flush, queue: () => queue.length };
+window.addEventListener("online", flush);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+setupNote();
+if (dest !== "tg"){ renderList(); const r = load(recKey(dest), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
+flush();
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>

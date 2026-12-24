@@ -136,7 +136,7 @@ button.link:hover{color:var(--work);background:transparent}
 /* Tasks (compact rows come in stage 2) */
 /* Tasks: compact rows */
 .td-logo{width:26px;height:26px;border-radius:7px;background:#E44332;display:grid;place-items:center}
-.td-logo svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.td-logo svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .count{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:1px 8px}
 .tools{display:flex;gap:8px;align-items:center}
 .tools select{height:40px;padding:0 10px;font-size:14px;border-radius:var(--r-btn)}
@@ -231,8 +231,11 @@ button.link:hover{color:var(--work);background:transparent}
 .dest button{border:0;background:transparent;padding:5px 11px;font-size:13px;border-radius:8px;color:var(--muted)}
 .dest button:hover{color:var(--fg);background:transparent}
 .dest button[aria-checked="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.n-logo{width:28px;height:28px;border-radius:7px;background:var(--fg);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:15px}
-.n-logo.world{background:var(--long);color:#fff}
+.n-logo{width:28px;height:28px;display:grid;place-items:center}
+.n-logo svg{width:28px;height:28px}
+.dest .ico{width:14px;height:14px;flex:none}
+.dest .ico.tgi{fill:var(--tg);stroke:none}
+.dest button{display:inline-flex;align-items:center;gap:6px}
 .n-recent{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
 .n-recent .hd{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
 .n-recent .hd .grow{flex:1}
@@ -312,6 +315,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   <symbol id="i-pip" viewBox="0 0 24 24"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-notion" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#fff" stroke="#111" stroke-width="1.8"/><path d="M8.6 16.6V7.6l6.8 9V7.4M7 7.6h3.2M13.8 7.4H17M7 16.6h3.2" fill="none" stroke="#111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
 </svg>
 
@@ -353,7 +357,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
 
     <section class="card" id="tasksPanel">
       <div class="card-head">
-        <h2><span class="td-logo"><svg viewBox="0 0 24 24"><path d="M5 8l7 4 7-4M5 12.5l7 4 7-4"/></svg></span>Задачі на сьогодні <span class="count" id="taskCount">0</span></h2>
+        <h2><span class="td-logo"><svg viewBox="0 0 24 24"><path d="M5 7.2l7 3.8 7-3.8M5 11.7l7 3.8 7-3.8M5 16.2l7 3.8 7-3.8"/></svg></span>Задачі на сьогодні <span class="count" id="taskCount">0</span></h2>
         <div class="tools">
           <select id="prFilter" aria-label="Фільтр пріоритетів">
             <option value="">Усі пріоритети</option><option value="p1">Пріоритет 1</option><option value="p2">Пріоритет 2</option><option value="p3">Пріоритет 3</option><option value="p4">Без пріоритету</option>
@@ -384,9 +388,9 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
       <div class="card-head">
         <h2 id="dropTitle"><span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram</h2>
         <div class="dest" id="dest" role="radiogroup" aria-label="Куди надіслати">
-          <button role="radio" data-dest="tg" aria-checked="true">Telegram</button>
-          <button role="radio" data-dest="notes" aria-checked="false">Нотатки</button>
-          <button role="radio" data-dest="world" aria-checked="false">Світ</button>
+          <button role="radio" data-dest="tg" aria-checked="true"><svg class="ico tgi"><use href="#i-tg"/></svg>Telegram</button>
+          <button role="radio" data-dest="notes" aria-checked="false"><svg class="ico"><use href="#i-notion"/></svg>Нотатки</button>
+          <button role="radio" data-dest="world" aria-checked="false"><svg class="ico"><use href="#i-notion"/></svg>Світ</button>
         </div>
       </div>
       <div class="tg-off" id="nOff" hidden>
@@ -1410,7 +1414,7 @@ function render(){
   for (const b of $("dest").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.dest === dest));
   const tg = dest === "tg";
   $("dropTitle").innerHTML = tg ? '<span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram'
-    : '<span class="n-logo'+(dest==="world" ? " world" : "")+'">'+(dest==="world" ? "С" : "N")+'</span>'+NAMES[dest];
+    : '<span class="n-logo"><svg><use href="#i-notion"/></svg></span>'+NAMES[dest];
   $("dropPanel").setAttribute("aria-label", tg ? "Надіслати в Telegram" : "Додати нотатку: "+NAMES[dest]);
   $("dzAttach").hidden = !tg; $("dzRawLbl").hidden = !tg;
   $("dzHint").textContent = tg ? "Перетягни файл або Ctrl+V" : "Перший рядок стане назвою · Ctrl+Enter";

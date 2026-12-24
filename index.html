@@ -233,9 +233,6 @@ button.link:hover{color:var(--work);background:transparent}
 .dest button[aria-checked="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .n-logo{width:28px;height:28px;display:grid;place-items:center}
 .n-logo svg{width:28px;height:28px}
-.dest .ico{width:14px;height:14px;flex:none}
-.dest .ico.tgi{fill:var(--tg);stroke:none}
-.dest button{display:inline-flex;align-items:center;gap:6px}
 .n-recent{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
 .n-recent .hd{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
 .n-recent .hd .grow{flex:1}
@@ -388,9 +385,9 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
       <div class="card-head">
         <h2 id="dropTitle"><span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram</h2>
         <div class="dest" id="dest" role="radiogroup" aria-label="Куди надіслати">
-          <button role="radio" data-dest="tg" aria-checked="true"><svg class="ico tgi"><use href="#i-tg"/></svg>Telegram</button>
-          <button role="radio" data-dest="notes" aria-checked="false"><svg class="ico"><use href="#i-notion"/></svg>Нотатки</button>
-          <button role="radio" data-dest="world" aria-checked="false"><svg class="ico"><use href="#i-notion"/></svg>Світ</button>
+          <button role="radio" data-dest="tg" aria-checked="true">Telegram</button>
+          <button role="radio" data-dest="notes" aria-checked="false">Нотатки</button>
+          <button role="radio" data-dest="world" aria-checked="false">Світ</button>
         </div>
       </div>
       <div class="tg-off" id="nOff" hidden>

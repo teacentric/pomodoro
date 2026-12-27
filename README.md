@@ -11,3 +11,6 @@ Todoist-токен вводиться на сторінці й зберігає�
 The «Передати» panel has a switch: **Telegram / Нотатки / Світ**. In «Нотатки» and «Світ» a text note goes to a Notion database instead of Telegram. The note is kept in the browser and the box clears at once; a queue delivers it in the background and retries when offline. The panel also lists the latest notes.
 
 A browser page can't call the Notion API, so notes go through a small Google Apps Script web app: `notion-relay/notes_relay.gs`. Setup steps are in the script header and in Settings → «Нотатки в Notion». «Світ» uses a second Notion integration in the other workspace (`WORLD_TOKEN`, `WORLD_DB`). Files and pictures still go only to Telegram.
+
+## Витрата
+The fourth tab, «Витрата», records a manual expense or income in the Personal OS spreadsheet, in place of AppSheet. It takes an amount, Витрата/Надходження, a category from `category_rules`, a date and an optional note. The same relay writes one `ledger` row with source `manual`, Direction and amount_in, and keeps the row's `category_final` and `Type` formulas. Setup: add `SHEET_ID` to the script properties, paste the new `notes_relay.gs`, then Deploy → Manage deployments → ✏️ → New version.

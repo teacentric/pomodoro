@@ -243,6 +243,16 @@ a.n-item:hover{background:var(--surface-2)}
 .n-item .w{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .n-item.wait .t{color:var(--muted);font-style:italic}
 .n-empty{font-size:13px;color:var(--muted);padding:4px 6px}
+.s-logo{width:28px;height:28px;display:grid;place-items:center}
+.s-logo svg{width:24px;height:24px;fill:#188038;stroke:none}
+@media (prefers-color-scheme: dark){ .s-logo svg{fill:#5BB974} }
+.m-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m-form input,.m-form select{width:100%;min-width:0;height:38px}
+#mAmount{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.m-dir{display:flex;gap:2px;background:var(--surface-2);border-radius:8px;padding:3px}
+.m-dir button{flex:1;border:0;background:transparent;padding:4px 6px;font-size:13px;border-radius:6px;color:var(--muted)}
+.m-dir button:hover{background:transparent;color:var(--fg)}
+.m-dir button[aria-checked="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 
 /* Settings dialog */
 dialog.settings{border:1px solid var(--line);border-radius:var(--r-card);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--surface);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.18)}
@@ -314,6 +324,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
   <symbol id="i-todoist" viewBox="0 0 24 24"><path d="M21 0H3C1.35 0 0 1.35 0 3v3.858s3.854 2.24 4.098 2.38c.31.18.694.177 1.004 0 .26-.147 8.02-4.608 8.136-4.675.279-.161.58-.107.748-.01.164.097.606.348.84.48.232.134.221.502.013.622l-9.712 5.59c-.346.2-.69.204-1.048.002C3.478 10.907.998 9.463 0 8.882v2.02l4.098 2.38c.31.18.694.177 1.004 0 .26-.147 8.02-4.609 8.136-4.676.279-.16.58-.106.748-.008.164.096.606.347.84.48.232.133.221.5.013.62-.208.121-9.288 5.346-9.712 5.59-.346.2-.69.205-1.048.002C3.478 14.951.998 13.506 0 12.926v2.02l4.098 2.38c.31.18.694.177 1.004 0 .26-.147 8.02-4.609 8.136-4.676.279-.16.58-.106.748-.009.164.097.606.348.84.48.232.133.221.502.013.622l-9.712 5.59c-.346.199-.69.204-1.048.001C3.478 18.994.998 17.55 0 16.97V21c0 1.65 1.35 3 3 3h18c1.65 0 3-1.35 3-3V3c0-1.65-1.35-3-3-3z"/></symbol>
+  <symbol id="i-sheets" viewBox="0 0 24 24"><path d="M11.318 12.545H7.91v-1.909h3.41v1.91zM14.728 0v6h6l-6-6zm1.363 10.636h-3.41v1.91h3.41v-1.91zm0 3.273h-3.41v1.91h3.41v-1.91zM20.727 6.5v15.864c0 .904-.732 1.636-1.636 1.636H4.909a1.636 1.636 0 0 1-1.636-1.636V1.636C3.273.732 4.005 0 4.909 0h9.318v6.5h6.5zm-3.273 2.773H6.545v7.909h10.91v-7.91zm-6.136 4.636H7.91v1.91h3.41v-1.91z"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></symbol>
 </svg>
 
@@ -389,6 +400,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
           <button role="radio" data-dest="tg" aria-checked="true">Telegram</button>
           <button role="radio" data-dest="notes" aria-checked="false">Нотатки</button>
           <button role="radio" data-dest="world" aria-checked="false">Світ</button>
+          <button role="radio" data-dest="money" aria-checked="false">Витрата</button>
         </div>
       </div>
       <div class="tg-off" id="nOff" hidden>
@@ -398,6 +410,12 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
       <div class="tg-off" id="tgOff" hidden>
         <p class="note">Бот ще не підключений. Це займе дві хвилини.</p>
         <button id="tgOpenSettings">Підключити бота</button>
+      </div>
+      <div class="m-form" id="mForm" hidden>
+        <input id="mAmount" type="text" inputmode="decimal" placeholder="Сума, ₴" autocomplete="off" aria-label="Сума">
+        <div class="m-dir" id="mDir" role="radiogroup" aria-label="Витрата чи надходження"><button role="radio" data-dir="Expense" aria-checked="true">Витрата</button><button role="radio" data-dir="Income" aria-checked="false">Надходження</button></div>
+        <select id="mCat" aria-label="Категорія"><option value="">Категорія…</option></select>
+        <input id="mDate" type="date" aria-label="Дата">
       </div>
       <div class="composer" id="dz">
         <textarea id="dzText" placeholder="Повідомлення або посилання…" aria-label="Текст повідомлення"></textarea>
@@ -1374,7 +1392,7 @@ const $ = id => document.getElementById(id);
 const toast = (t,k,ms) => window.fpToast ? window.fpToast(t,k,ms) : null;
 const load = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
 const save = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
-const NAMES = {notes:"Нотатки", world:"Світ"};
+const NAMES = {notes:"Нотатки", world:"Світ", money:"Витрата"};
 let cfg = load("fp_notion", {});          // {url, key, world}
 let queue = load("fp_nqueue", []);        // [{id, target, text, ts}]
 let dest = load("fp_dest", "tg");
@@ -1396,13 +1414,15 @@ async function call(body){
 /* destination switch */
 async function setDest(d){
   // «Світ» was not set up at the last check: ask the relay again, it may have been set up since.
-  if (d === "world" && cfg.world === false){
-    if (ready()){ try{ const j = await call({action:"ping"}); cfg.world = !!j.world; save("fp_notion", cfg); setupNote(); }catch(e){} }
-    if (cfg.world === false){ toast("Нотатник світу ще не підключений у скрипті (WORLD_TOKEN і WORLD_DB)."); return; }
+  const flag = d === "world" ? "world" : d === "money" ? "money" : "";
+  if (flag && cfg[flag] === false){
+    if (ready()){ try{ const j = await call({action:"ping"}); cfg.world = !!j.world; cfg.money = !!j.money; save("fp_notion", cfg); setupNote(); }catch(e){} }
+    if (cfg[flag] === false){ toast(flag === "world" ? "Нотатник світу ще не підключений у скрипті (WORLD_TOKEN і WORLD_DB)." : "Таблиця ще не підключена у скрипті (SHEET_ID). Онови код скрипта й додай властивість."); return; }
   }
+  if (d === "money") loadCats();
   dest = d; save("fp_dest", d); render();
-  if (d !== "tg"){ renderList(); const r = load(recKey(d), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
-  $("dzText").focus();
+  if (d !== "tg"){ renderList(); const r = load(recKey(d), null); if (d === "money") return; if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
+  (d === "money" ? $("mAmount") : $("dzText")).focus();
 }
 window.fpDest = () => dest;
 window.fpSetDest = setDest;
@@ -1411,12 +1431,15 @@ $("dest").addEventListener("click", e => { const b = e.target.closest("button[da
 function render(){
   for (const b of $("dest").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.dest === dest));
   const tg = dest === "tg";
+  const mo = dest === "money";
   $("dropTitle").innerHTML = tg ? '<span class="tg-logo"><svg><use href="#i-tg"/></svg></span>Telegram'
+    : mo ? '<span class="s-logo"><svg><use href="#i-sheets"/></svg></span>Витрата'
     : '<span class="n-logo"><svg><use href="#i-notion"/></svg></span>'+NAMES[dest];
-  $("dropPanel").setAttribute("aria-label", tg ? "Надіслати в Telegram" : "Додати нотатку: "+NAMES[dest]);
+  $("mForm").hidden = !mo; $("nRefresh").hidden = mo;
+  $("dropPanel").setAttribute("aria-label", tg ? "Надіслати в Telegram" : mo ? "Записати витрату в Personal OS" : "Додати нотатку: "+NAMES[dest]);
   $("dzAttach").hidden = !tg; $("dzRawLbl").hidden = !tg;
-  $("dzHint").textContent = tg ? "Перетягни файл або Ctrl+V" : "Перший рядок стане назвою · Ctrl+Enter";
-  $("dzText").placeholder = tg ? "Повідомлення або посилання…" : (dest === "world" ? "Ідея для світу…" : "Швидка нотатка…");
+  $("dzHint").textContent = tg ? "Перетягни файл або Ctrl+V" : mo ? "Enter у сумі або Ctrl+Enter — записати" : "Перший рядок стане назвою · Ctrl+Enter";
+  $("dzText").placeholder = tg ? "Повідомлення або посилання…" : mo ? "Опис (необов'язково)" : (dest === "world" ? "Ідея для світу…" : "Швидка нотатка…");
   $("nOff").hidden = tg || ready();
   $("nRecent").hidden = tg;
   if (window.fpTg && window.fpTg.refresh) window.fpTg.refresh();
@@ -1425,6 +1448,7 @@ function render(){
 
 /* sending: queue first, deliver in the background */
 function send(){
+  if (dest === "money") return sendMoney();
   const text = $("dzText").value.trim();
   if (!text){ toast("Нема чого зберігати: напиши нотатку."); return; }
   if (!ready()){ window.fpOpenSettings && window.fpOpenSettings("secNotion"); return; }
@@ -1433,6 +1457,43 @@ function send(){
   toast("Збережено: "+NAMES[dest]);
   renderList(); flush();
 }
+/* «Витрата»: amount, category, direction, date and the box as a note → Personal OS ledger */
+const pad2 = n => String(n).padStart(2,"0");
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); };
+const FALLBACK_CATS = ["Groceries & Cleaning","Restaurants","Taxi & Transport","Car","Rent & Utilities","Health","Fitness","Clothing","Hair & Beauty","Electronics","Home Improvement & Furniture","Entertainment & Cinema","Books","Presents","Donations","Personal Improvement","Hotels & Accommodations","Software","Other Expenses","Other Income","Salary","Internal Transfers","Deposit and Loan","Foreign Exchange"];
+let mDir = "Expense";
+function fillCats(){
+  const sel = $("mCat"), cur = sel.value, list = (load("fp_cats", {items:[]}).items || []).map(c => c.name);
+  const names = list.length ? list : FALLBACK_CATS;
+  sel.textContent = ""; const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Категорія…"; sel.append(o0);
+  for (const n of names){ const o = document.createElement("option"); o.value = n; o.textContent = n; sel.append(o); }
+  if (names.includes(cur)) sel.value = cur;
+}
+async function loadCats(){
+  fillCats();
+  const c = load("fp_cats", null);
+  if (!ready() || cfg.money === false || (c && Date.now() - c.at < 6*3600000)) return;
+  try{ const j = await call({action:"categories"}); if (j.items && j.items.length){ save("fp_cats", {at:Date.now(), items:j.items}); fillCats(); } }catch(e){}
+}
+function setDir(d){ mDir = d; for (const b of $("mDir").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.dir === d)); }
+$("mDir").addEventListener("click", e => { const b = e.target.closest("button[data-dir]"); if (b) setDir(b.dataset.dir); });
+const money = n => (Math.round(n*100)/100).toLocaleString("uk-UA", {maximumFractionDigits:2});
+function sendMoney(){
+  const amount = Math.abs(Number($("mAmount").value.replace(",", ".").replace(/\s/g, "")));
+  if (!amount){ toast("Вкажи суму."); $("mAmount").focus(); return; }
+  const category = $("mCat").value;
+  if (!category){ toast("Обери категорію."); $("mCat").focus(); return; }
+  if (!ready()){ window.fpOpenSettings && window.fpOpenSettings("secNotion"); return; }
+  const exp = {amount, category, direction:mDir, date:$("mDate").value || today(), note:$("dzText").value.trim()};
+  const text = (mDir === "Income" ? "+" : "−")+money(amount)+" ₴ · "+category+(exp.note ? " · "+exp.note : "");
+  queue.push({id:uid(), target:"money", exp, text, ts:Date.now()}); save("fp_nqueue", queue);
+  $("mAmount").value = ""; $("dzText").value = ""; $("mDate").value = today(); setDir("Expense"); $("mAmount").focus();
+  toast("Записано: "+text);
+  renderList(); flush();
+}
+$("mForm").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT"){ e.preventDefault(); send(); } });
+$("mDate").value = today();
+
 async function flush(){
   if (flushing || !queue.length || !ready()) return;
   flushing = true; clearTimeout(retryTimer);
@@ -1440,22 +1501,23 @@ async function flush(){
   try{
     while (queue.length){
       const it = queue[0];
-      const j = await call({action:"add", target:it.target, text:it.text, id:it.id});
+      const j = it.target === "money" ? await call(Object.assign({action:"expense", id:it.id}, it.exp))
+        : await call({action:"add", target:it.target, text:it.text, id:it.id});
       queue.shift(); save("fp_nqueue", queue); touched.add(it.target);
       const r = load(recKey(it.target), {at:0, items:[]});
-      r.items.unshift({title:it.text.split(/\r?\n/)[0].slice(0,200), created:new Date(it.ts).toISOString(), url:j.url});
+      r.items.unshift({title:it.text.split(/\r?\n/)[0].slice(0,200), created:new Date(it.ts).toISOString(), url:j.url || ""});
       r.items = r.items.slice(0, 20); save(recKey(it.target), r);
       lastErr = ""; renderList();
     }
   }catch(e){
-    if (e.message !== lastErr && !e.net) toast("Нотатка поки не дійшла в Notion: "+e.message+". Вона чекає в черзі.", "bad", 8000);
+    if (e.message !== lastErr && !e.net) toast((queue[0] && queue[0].target === "money" ? "Витрата поки не дійшла в таблицю: " : "Нотатка поки не дійшла в Notion: ")+e.message+". Вона чекає в черзі.", "bad", 8000);
     lastErr = e.message; renderList();
     retryTimer = setTimeout(flush, 30000);
   }finally{ flushing = false; }
-  touched.forEach(t => { if (t === dest) refresh(); });
+  touched.forEach(t => { if (t === dest && t !== "money") refresh(); });
 }
 async function refresh(){
-  if (!ready() || dest === "tg") return;
+  if (!ready() || dest === "tg" || dest === "money") return;
   const t = dest;
   $("nRecentNote").textContent = "оновлюю…";
   try{ const j = await call({action:"recent", target:t, limit:15}); save(recKey(t), {at:Date.now(), items:j.items}); $("nRecentNote").textContent = ""; }
@@ -1482,12 +1544,12 @@ function renderList(){
     row.append(t, w); box.append(row);
   }
   for (const it of (load(recKey(dest), {items:[]}).items || [])){
-    const a = document.createElement("a"); a.className = "n-item"; a.href = it.url || "#"; a.target = "_blank"; a.rel = "noopener";
+    const a = document.createElement(it.url ? "a" : "div"); a.className = "n-item"; if (it.url){ a.href = it.url; a.target = "_blank"; a.rel = "noopener"; }
     const t = document.createElement("span"); t.className = "t"; t.textContent = it.title || "(без назви)"; t.title = it.title || "";
     const w = document.createElement("span"); w.className = "w"; w.textContent = when(it.created);
     a.append(t, w); box.append(a);
   }
-  if (!box.childNodes.length){ const e = document.createElement("div"); e.className = "n-empty"; e.textContent = ready() ? "Тут з'являться твої нотатки." : "Спершу підключи Notion у налаштуваннях."; box.append(e); }
+  if (!box.childNodes.length){ const e = document.createElement("div"); e.className = "n-empty"; e.textContent = ready() ? (dest === "money" ? "Тут з'являться витрати, внесені звідси." : "Тут з'являться твої нотатки.") : "Спершу підключи Notion у налаштуваннях."; box.append(e); }
 }
 $("nRefresh").onclick = refresh;
 $("nOpenSettings").onclick = () => window.fpOpenSettings && window.fpOpenSettings("secNotion");
@@ -1509,7 +1571,7 @@ $("nSave").onclick = () => {
 };
 async function test(){
   setupNote("Перевіряю…");
-  try{ const j = await call({action:"ping"}); cfg.world = !!j.world; save("fp_notion", cfg);
+  try{ const j = await call({action:"ping"}); cfg.world = !!j.world; cfg.money = !!j.money; save("fp_notion", cfg);
     if (!j.notes){ setupNote("Скрипт відповідає, але NOTES_TOKEN або NOTES_DB не заповнені.", "bad"); return; }
     setupNote(); flush();
   }catch(e){ setupNote("Помилка: "+e.message, "bad"); }
@@ -1520,6 +1582,7 @@ window.fpNotes = { send, flush, queue: () => queue.length };
 window.addEventListener("online", flush);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
 setupNote();
+if (dest === "money") loadCats();
 if (dest !== "tg"){ renderList(); const r = load(recKey(dest), null); if (ready() && (!r || Date.now() - r.at > 60000)) refresh(); }
 flush();
 })();

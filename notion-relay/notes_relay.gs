@@ -137,10 +137,15 @@ function expense_(p, req) {
     const sh = ledger_(p);
     const last = sh.getLastRow();
     const ids = sh.getRange(1, 1, last, 1).getValues();
-    if (ids.some(r => r[0] === id)) return { ok: true, id: id, dup: true };
-    let row = 1; for (let i = ids.length - 1; i >= 0; i--) if (ids[i][0] !== "") { row = i + 2; break; }
-    sh.getRange(row, 1, 1, 5).setValues([[id, serial, "manual", income ? amount : -amount, "UAH"]]);
-    sh.getRange(row, 2).setNumberFormat("dd.mm.yyyy");
+    let row = ids.findIndex(r => r[0] === id) + 1;
+    if (row) {
+      // already there: done if complete, otherwise finish a row an earlier failed call started
+      if (sh.getRange(row, 15).getValue() !== "") return { ok: true, id: id, dup: true };
+    } else {
+      row = 1; for (let i = ids.length - 1; i >= 0; i--) if (ids[i][0] !== "") { row = i + 2; break; }
+      // the table's date column formats the day number itself (it refuses setNumberFormat)
+      sh.getRange(row, 1, 1, 5).setValues([[id, serial, "manual", income ? amount : -amount, "UAH"]]);
+    }
     sh.getRange(row, 9, 1, 2).setValues([[category, String(req.note || "").trim()]]);
     sh.getRange(row, 15, 1, 2).setValues([[income ? "Income" : "Expense", amount]]);
     // past the end of the table the formulas are missing: add them like the rows above

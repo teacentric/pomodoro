@@ -9,6 +9,8 @@
  *   NOTES_DB      ID of the «Нотатки» database (from its link)
  *   WORLD_TOKEN   (optional) Notion integration secret for the world workspace
  *   WORLD_DB      (optional) ID of the world notebook database
+ *   SHEET_ID      (optional) ID of the Personal OS spreadsheet, for the «Витрата» tab:
+ *                 manual expenses and income go to its `ledger` tab as source "manual"
  *
  * Deploy → New deployment → Web app: Execute as «Me», Who has access «Anyone».
  * Without the SECRET nobody else can write or read anything.
@@ -21,7 +23,9 @@ function doPost(e) {
   const p = PropertiesService.getScriptProperties().getProperties();
   if (!p.SECRET || req.key !== p.SECRET) return out_({ ok: false, error: "wrong key" });
   try {
-    if (req.action === "ping") return out_({ ok: true, notes: !!(p.NOTES_TOKEN && p.NOTES_DB), world: !!(p.WORLD_TOKEN && p.WORLD_DB) });
+    if (req.action === "ping") return out_({ ok: true, notes: !!(p.NOTES_TOKEN && p.NOTES_DB), world: !!(p.WORLD_TOKEN && p.WORLD_DB), money: !!p.SHEET_ID });
+    if (req.action === "categories") return out_({ ok: true, items: categories_(p) });
+    if (req.action === "expense") return out_(expense_(p, req));
     const t = target_(p, req.target);
     if (req.action === "recent") return out_({ ok: true, items: recent_(t, Math.min(Number(req.limit) || 15, 50)) });
     if (req.action === "add") return out_(add_(t, String(req.text || ""), req.id));
@@ -95,7 +99,67 @@ function recent_(t, limit) {
   }));
 }
 
+/* ---------- «Витрата»: one manual row in Personal OS → ledger ----------
+   Columns: A id, B date, C source, D amount (minus = expense), E currency, I category, J note,
+   N category_final (formula), O Direction, P amount_in, S Type (formula). The ledger is a table whose
+   empty rows already hold the N and S formulas, so only the input columns are written. */
+function ledger_(p) {
+  if (!p.SHEET_ID) throw new Error("таблиця не налаштована (SHEET_ID)");
+  const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName("ledger");
+  if (!sh) throw new Error("у таблиці немає вкладки ledger");
+  return sh;
+}
+
+function categories_(p) {
+  const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName("category_rules");
+  if (!sh) throw new Error("у таблиці немає вкладки category_rules");
+  return sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 2).getValues()
+    .filter(r => r[0] && r[0] !== "Uncategorized")
+    .map(r => ({ name: String(r[0]), pool: String(r[1] || "") }));
+}
+
+function expense_(p, req) {
+  const amount = Math.abs(Number(String(req.amount || "").replace(",", ".").replace(/\s/g, "")));
+  if (!amount) return { ok: false, error: "сума не вказана" };
+  const category = String(req.category || "").trim();
+  if (!category) return { ok: false, error: "категорія не вказана" };
+  const income = req.direction === "Income";
+  const m = String(req.date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return { ok: false, error: "дата має бути РРРР-ММ-ДД" };
+  // a date cell is a day count from 30.12.1899; writing the number avoids any timezone shift
+  const serial = (Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000;
+  const id = "ps" + String(req.id || Utilities.getUuid()).replace(/-/g, "").slice(0, 8);
+
+  const cache = CacheService.getScriptCache();
+  if (cache.get("exp_" + id)) return { ok: true, id: id, dup: true };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = ledger_(p);
+    const last = sh.getLastRow();
+    const ids = sh.getRange(1, 1, last, 1).getValues();
+    if (ids.some(r => r[0] === id)) return { ok: true, id: id, dup: true };
+    let row = 1; for (let i = ids.length - 1; i >= 0; i--) if (ids[i][0] !== "") { row = i + 2; break; }
+    sh.getRange(row, 1, 1, 5).setValues([[id, serial, "manual", income ? amount : -amount, "UAH"]]);
+    sh.getRange(row, 2).setNumberFormat("dd.mm.yyyy");
+    sh.getRange(row, 9, 1, 2).setValues([[category, String(req.note || "").trim()]]);
+    sh.getRange(row, 15, 1, 2).setValues([[income ? "Income" : "Expense", amount]]);
+    // past the end of the table the formulas are missing: add them like the rows above
+    if (!sh.getRange(row, 14).getFormula()) sh.getRange(row, 14).setFormula('=IF(I' + row + '<>"",I' + row + ',H' + row + ')');
+    if (!sh.getRange(row, 19).getFormula()) sh.getRange(row, 19).setFormula('=IFERROR(XLOOKUP(N' + row + ',Fin_Cat[Category],Fin_Cat[Budget Pool]),"")');
+    SpreadsheetApp.flush();
+    cache.put("exp_" + id, "1", 21600);
+    return { ok: true, id: id, row: row };
+  } finally { lock.releaseLock(); }
+}
+
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Run once from the editor (▶ testExpense) after adding SHEET_ID: lists the categories, writes nothing.
+function testExpense() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  Logger.log(categories_(p));
+  const sh = ledger_(p); Logger.log("ledger rows: " + sh.getLastRow());
+}
 
 // Run once from the editor (▶ testSetup) after filling the properties: adds and lists a test note.
 function testSetup() {

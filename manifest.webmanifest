@@ -1,6 +1,6 @@
 {
-  "name": "Фокус-помодоро",
-  "short_name": "Помодоро",
+  "name": "Дзвінок",
+  "short_name": "Дзвінок",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

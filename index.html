@@ -1,5 +1,5 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Фокус-помодоро</title>
+<title>Дзвінок</title>
 <meta name="theme-color" content="#0E725B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -110,7 +110,8 @@ body.mini-body{margin:0;padding:0;background:#103D39;overflow:hidden}
 .mini .m-time{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
 .mini .m-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
 .mini .m-bar i{display:block;height:100%;background:var(--ring);transition:width .4s linear}
-.mini select{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:5px 8px;font-size:13.5px}
+.mini select,.mini #mQuestIn{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:5px 8px;font-size:13.5px}
+.mini #mQuestIn::placeholder{color:rgba(255,255,255,.65)}
 .mini select option{color:#192F2C}
 .mini .m-ctrl{display:flex;gap:6px;margin-top:auto}
 .mini button{border-radius:8px;height:34px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;
@@ -201,6 +202,27 @@ button.link:hover{color:var(--work);background:transparent}
 .logrow .nm.none{color:var(--muted)}
 .logrow .tm{font-variant-numeric:tabular-nums;color:var(--muted)}
 .done-mark{color:var(--work);font-size:12px;font-weight:600;margin-left:4px}
+
+/* Side quests */
+.q-flag{color:var(--p2)}
+.q-in{width:100%;height:40px;padding:0 12px;border-radius:var(--r-btn)}
+.q-list{display:flex;flex-direction:column}
+.q-list:empty{display:none}
+.q-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.q-item:last-child{border-bottom:0}
+.q-item .q-t{font-size:14px;overflow-wrap:anywhere}
+.q-item .q-w{font-size:12px;color:var(--muted)}
+.q-item .q-acts{display:flex;gap:2px}
+.q-item .q-acts button{border:0;background:transparent;padding:0;width:32px;height:32px;display:inline-grid;place-items:center;color:var(--muted);border-radius:8px}
+.q-item .q-acts button:hover{background:var(--surface-2);color:var(--fg)}
+.q-item .q-acts .icon{width:16px;height:16px}
+.q-item .q-acts .td{fill:currentColor;stroke:none}
+.q-btn{position:relative}
+.q-btn b,.mini .m-quest b{position:absolute;top:-6px;right:-6px;background:var(--btn);color:var(--btn-fg);border-radius:9px;padding:0 5px;min-width:18px;font-size:11.5px;line-height:18px;text-align:center}
+.mini .m-quest{position:relative}
+dialog.quest-dlg{width:min(460px,calc(100vw - 24px))}
+.quest-body{padding:18px 22px 20px;display:flex;flex-direction:column;gap:12px}
+.toast button.undo{font-size:14px;font-weight:600;text-decoration:underline;opacity:1;white-space:nowrap;line-height:inherit}
 
 /* Telegram */
 .tg-logo{width:28px;height:28px;border-radius:50%;background:var(--tg);color:#fff;display:grid;place-items:center}
@@ -304,7 +326,9 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
 </head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c4-2 8 2 14 0v10c-6 2-10-2-14 0"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
@@ -329,7 +353,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
 </svg>
 
 <header class="topbar">
-  <div class="brand"><span class="logo"><svg class="icon"><use href="#i-timer"/></svg></span><h1>Фокус-помодоро</h1></div>
+  <div class="brand"><span class="logo"><svg class="icon"><use href="#i-bell"/></svg></span><h1>Дзвінок</h1></div>
   <span class="spacer"></span>
   <button class="ibtn" id="btnMini" title="Маленьке вікно поверх інших вікон"><svg class="icon"><use href="#i-pip"/></svg>Міні-вікно</button>
   <button class="ibtn" id="btnFocusMode" title="Режим фокусу (F)"><svg class="icon"><use href="#i-scan"/></svg>Режим фокусу</button>
@@ -344,7 +368,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="4.5"/>
           <circle class="prog" id="prog" cx="60" cy="60" r="54" fill="none" stroke-width="4.5" stroke-linecap="round"/></svg>
         <div class="center">
-          <div class="phase" id="phaseLabel">Робота</div>
+          <div class="phase" id="phaseLabel">Заняття</div>
           <div class="time" id="time">45:00</div>
           <div class="session" id="session"></div>
         </div>
@@ -359,6 +383,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
           <button class="primary ibtn" id="btnStart" title="Старт / пауза (Пробіл)"><svg class="icon"><use href="#i-play"/></svg><span>Старт</span></button>
           <button class="sq" id="btnSkip" title="Пропустити фазу (Shift+N)" aria-label="Пропустити фазу"><svg class="icon"><use href="#i-skip"/></svg></button>
           <button class="sq" id="btnReset" title="Скинути таймер (Shift+R)" aria-label="Скинути таймер"><svg class="icon"><use href="#i-reset"/></svg></button>
+          <button class="sq q-btn" id="btnQuest" title="Записати сайд-квест (Q)" aria-label="Записати сайд-квест"><svg class="icon"><use href="#i-flag"/></svg><b id="qBadge" hidden></b></button>
           <button class="sq" id="btnSound" aria-pressed="true" title="Звук" aria-label="Звук"><svg class="icon"><use href="#i-vol"/></svg></button>
         </div>
       </div>
@@ -386,11 +411,17 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
       <div class="card-head"><h2>Сьогодні</h2></div>
       <div class="totals">
         <div><b id="totFocus">0:00</b><span>Фокус, год</span></div>
-        <div><b id="totPomos">0</b><span>Помодоро</span></div>
+        <div><b id="totPomos">0</b><span>Заняття</span></div>
         <div><b id="totTasks">0</b><span>Закрито</span></div>
       </div>
       <div class="stack" id="stack" hidden></div>
       <div id="logList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <section class="card" id="questPanel">
+      <div class="card-head"><h2><svg class="icon q-flag"><use href="#i-flag"/></svg>Сайд-квести <span class="count" id="qCount">0</span></h2></div>
+      <input class="q-in" id="qInput" type="text" maxlength="300" autocomplete="off" placeholder="Ідея чи бажання відволіктися… Enter" aria-label="Новий сайд-квест">
+      <div class="q-list" id="qList"></div>
     </section>
 
     <section class="card" id="dropPanel" aria-label="Надіслати в Telegram">
@@ -440,19 +471,27 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   </div>
 </main>
 
+<dialog class="settings quest-dlg" id="questDlg" aria-labelledby="qdTitle">
+  <div class="dlg-head"><h2 id="qdTitle">Сайд-квест</h2><button id="btnCloseQuest" aria-label="Закрити"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="quest-body">
+    <input class="q-in" id="qdInput" type="text" maxlength="300" autocomplete="off" placeholder="Ідея чи бажання відволіктися… Enter" aria-label="Новий сайд-квест">
+    <div class="q-list" id="qdList"></div>
+  </div>
+</dialog>
+
 <dialog class="settings" id="settingsDlg" aria-labelledby="setTitle">
   <div class="dlg-head"><h2 id="setTitle">Налаштування</h2><button id="btnCloseSettings" aria-label="Закрити"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="dlg-body" id="setupPanel">
     <details class="sec" id="secTimer" open>
       <summary>Таймер<span class="st" id="sumInfo"></span></summary>
       <div class="in">
-        <label class="row" for="sWork"><span>Робота, хв</span><span class="step"><button data-step="sWork,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sWork" min="1" max="180"><button data-step="sWork,5" aria-label="Більше на 5 хв">+</button></span></label>
+        <label class="row" for="sWork"><span>Заняття, хв</span><span class="step"><button data-step="sWork,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sWork" min="1" max="180"><button data-step="sWork,5" aria-label="Більше на 5 хв">+</button></span></label>
         <label class="row" for="sShort"><span>Перерва, хв</span><span class="step"><button data-step="sShort,-1" aria-label="Менше на 1 хв">−</button><input type="number" id="sShort" min="1" max="60"><button data-step="sShort,1" aria-label="Більше на 1 хв">+</button></span></label>
-        <label class="row" for="sLong"><span>Довга перерва, хв</span><span class="step"><button data-step="sLong,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sLong" min="1" max="90"><button data-step="sLong,5" aria-label="Більше на 5 хв">+</button></span></label>
-        <label class="row" for="sEvery"><span>Довга перерва після, помодоро</span><span class="step"><button data-step="sEvery,-1" aria-label="Менше">−</button><input type="number" id="sEvery" min="2" max="12"><button data-step="sEvery,1" aria-label="Більше">+</button></span></label>
+        <label class="row" for="sLong"><span>Велика перерва, хв</span><span class="step"><button data-step="sLong,-5" aria-label="Менше на 5 хв">−</button><input type="number" id="sLong" min="1" max="90"><button data-step="sLong,5" aria-label="Більше на 5 хв">+</button></span></label>
+        <label class="row" for="sEvery"><span>Велика перерва після, занять</span><span class="step"><button data-step="sEvery,-1" aria-label="Менше">−</button><input type="number" id="sEvery" min="2" max="12"><button data-step="sEvery,1" aria-label="Більше">+</button></span></label>
         <p class="note">Зміни діють одразу, навіть посеред фази.</p>
         <label class="row" for="sAutoBreak"><span>Перерва починається сама</span><input type="checkbox" id="sAutoBreak"></label>
-        <label class="row" for="sAutoWork"><span>Нова помодоро починається сама</span><input type="checkbox" id="sAutoWork"></label>
+        <label class="row" for="sAutoWork"><span>Нове заняття починається саме</span><input type="checkbox" id="sAutoWork"></label>
         <div><button id="btnDefaults">Повернути стандартні</button></div>
       </div>
     </details>
@@ -471,6 +510,7 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
         <dt><kbd>Пробіл</kbd></dt><dd>Старт / пауза</dd>
         <dt><kbd>Shift</kbd>+<kbd>N</kbd></dt><dd>Наступна фаза</dd>
         <dt><kbd>Shift</kbd>+<kbd>R</kbd></dt><dd>Скинути таймер</dd>
+        <dt><kbd>Q</kbd></dt><dd>Записати сайд-квест</dd>
         <dt><kbd>F</kbd></dt><dd>Режим фокусу</dd>
         <dt><kbd>M</kbd></dt><dd>Звук увімк. / вимк.</dd>
         <dt><kbd>Ctrl</kbd>+<kbd>V</kbd></dt><dd>Вставити скріншот у Telegram</dd>
@@ -543,7 +583,7 @@ const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* ---------- settings & state ---------- */
 const DEF = {work:45, short:10, long:15, longEvery:4, autoBreak:true, autoWork:false, sound:true, vol:0.5};
 const cfg = Object.assign({}, DEF, store.get("cfg", {}));
-const PHASE_NAME = {work:"Робота", short:"Перерва", long:"Довга перерва"};
+const PHASE_NAME = {work:"Заняття", short:"Перерва", long:"Велика перерва"};
 const dur = p => (p==="work"?cfg.work : p==="short"?cfg.short : cfg.long)*60000;
 
 let S = Object.assign({phase:"work", running:false, endsAt:null, remaining:dur("work"), workDone:0, task:null, segStart:null}, store.get("state", {}));
@@ -709,8 +749,8 @@ function finishPhase(at, silent){
   saveState();
   if (auto) setTimeout(()=>beep(2), silent ? 0 : 1100);
   if (!silent){
-    if (was==="work") alertUser("Помодоро завершено", (next==="long"?"Довга перерва ":"Перерва ")+Math.round(dur(next)/60000)+" хв." + (auto?"":" Натисни «Старт», коли будеш готовий."));
-    else alertUser("Перерва закінчилась", (S.task ? "Повертаємось до: "+S.task.name : "Обери задачу і до роботи.") + (auto?"":" Натисни «Старт»."));
+    if (was==="work") alertUser("Заняття завершено", PHASE_NAME[next]+" "+Math.round(dur(next)/60000)+" хв." + questNote() + (auto?"":" Натисни «Старт», коли будеш готовий."));
+    else alertUser(PHASE_NAME[was]+" закінчилась", (S.task ? "Повертаємось до: "+S.task.name : "Обери задачу і починай заняття.") + (auto?"":" Натисни «Старт»."));
   }
   render(); renderLog();
 }
@@ -784,6 +824,71 @@ async function completeTask(id){
     rowErr[id] = (e && e.code && e.code!=="http" && e.code!=="tool_error") ? errText(e) : "Не вдалося закрити в Todoist. Спробуй ще раз.";
     renderTasks();
   }
+}
+
+/* ---------- side quests ----------
+   A thought that pulls you away during a lesson is written down in one line and left for later.
+   While a lesson runs the list stays hidden; on a break or a pause each item can be marked done,
+   sent to the Todoist inbox or thrown away. Anything untouched for a week disappears. */
+const QUEST_DAYS = 7;
+// Always read from storage: the app and a browser tab may be open at the same time.
+function quests(){
+  const all = store.get("quests", []), fresh = all.filter(q => Date.now()-q.ts < QUEST_DAYS*864e5);   // [{id, text, ts}]
+  if (fresh.length !== all.length) store.set("quests", fresh);
+  return fresh;
+}
+const inLesson = () => S.running && S.phase==="work";
+function questNote(){ const n = quests().length; return n ? " Сайд-квестів: "+n+"." : ""; }
+function addQuest(text){
+  text = text.trim(); if (!text) return false;
+  store.set("quests", [{id:uid(), text, ts:Date.now()}].concat(quests()));
+  renderQuests(); toast(inLesson() ? "Записано. Заняття триває" : "Сайд-квест записано");
+  return true;
+}
+function takeQuest(id){ const q = quests().find(x=>x.id===id); store.set("quests", quests().filter(x=>x.id!==id)); renderQuests(); return q; }
+function putBack(q){ store.set("quests", quests().concat(q).sort((a,b)=>b.ts-a.ts)); renderQuests(); }
+function dropQuest(id, msg){
+  const q = takeQuest(id); if (!q) return;
+  const el = toast(msg), b = document.createElement("button");
+  b.className = "undo"; b.textContent = "Повернути"; b.onclick = () => { putBack(q); el.remove(); };
+  el.insertBefore(b, el.lastChild);
+}
+const questBusy = new Set();
+async function questToTodoist(id){
+  const q = quests().find(x=>x.id===id); if (!q || questBusy.has(id)) return;
+  if (!store.get("token","")){ toast(errText({code:"no_token"}), "bad"); return; }
+  questBusy.add(id); renderQuests();
+  try{
+    const res = await fetch("https://api.todoist.com/api/v1/tasks",
+      {method:"POST", headers:{Authorization:"Bearer "+store.get("token",""), "Content-Type":"application/json"}, body:JSON.stringify({content:q.text})});
+    if (!res.ok) throw new Error("Todoist відповів "+res.status);
+    takeQuest(id); toast("Додано у «Вхідні» Todoist");
+  }catch(e){ toast("Не вдалося додати в Todoist. Сайд-квест лишився у списку.", "bad"); }
+  questBusy.delete(id); renderQuests();
+}
+function questAge(ts){
+  const left = Math.ceil((ts + QUEST_DAYS*864e5 - Date.now())/864e5);
+  if (left <= 2) return left <= 1 ? "зникне протягом доби" : "зникне за 2 дні";
+  const d = new Date(ts), t = pad(d.getHours())+":"+pad(d.getMinutes());
+  return dayKey(d)===dayKey() ? "сьогодні о "+t : pad(d.getDate())+"."+pad(d.getMonth()+1)+" о "+t;
+}
+function renderQuests(){
+  const list = quests(), n = list.length;
+  $("qCount").textContent = n; $("qBadge").textContent = n; $("qBadge").hidden = !n;
+  const html = !n ? "" : inLesson() ? '<div class="hint">Список відкриється на перерві.</div>' : list.map(q=>{
+    const dis = questBusy.has(q.id) ? " disabled" : "";
+    return '<div class="q-item"><div><div class="q-t">'+esc(q.text)+'</div><div class="q-w">'+questAge(q.ts)+'</div></div><div class="q-acts">'+
+      '<button data-q="done" data-id="'+q.id+'"'+dis+' title="Зроблено" aria-label="Зроблено"><svg class="icon"><use href="#i-check"/></svg></button>'+
+      '<button data-q="todoist" data-id="'+q.id+'"'+dis+' title="У Todoist, «Вхідні»" aria-label="Додати в Todoist"><svg class="icon td"><use href="#i-todoist"/></svg></button>'+
+      '<button data-q="drop" data-id="'+q.id+'"'+dis+' title="Викинути" aria-label="Викинути"><svg class="icon"><use href="#i-trash"/></svg></button></div></div>';
+  }).join("");
+  // rebuild only on change, so a click or keyboard focus in the list isn't lost
+  for (const id of ["qList","qdList"]) if ($(id).dataset.h !== html){ $(id).dataset.h = html; $(id).innerHTML = html; }
+  if (pip){ pq("#mQuestN").textContent = n; pq("#mQuestN").hidden = !n; }
+}
+function openQuest(){
+  const d = $("questDlg"); if (d.open) return;
+  $("qdInput").value = ""; d.showModal(); $("qdInput").focus();
 }
 
 /* ---------- notifications & sound ---------- */
@@ -876,7 +981,7 @@ function drawFavicon(v){
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d");
     g.textAlign = "center"; g.textBaseline = "middle";
-    if (!v){ g.font = "52px serif"; g.fillText("🍅", 32, 36); }
+    if (!v){ g.font = "52px serif"; g.fillText("🔔", 32, 36); }
     else {
       g.font = "30px serif"; g.fillText(PHASE_ICON[S.phase], 32, 18);
       g.font = "bold 30px system-ui, sans-serif";
@@ -902,7 +1007,7 @@ function renderClock(){
   const rem = remainingNow(), total = dur(S.phase);
   $("time").textContent = fmtMS(rem);
   $("prog").setAttribute("stroke-dashoffset", (CIRC * (1 - Math.min(1, rem/total))).toFixed(2));
-  if (!flashTimer) document.title = S.running ? titleNow() : "Фокус-помодоро";
+  if (!flashTimer) document.title = S.running ? titleNow() : "Дзвінок";
   updateBadge(rem); renderMini();
   if (S.task){
     const el = $("curSpent"); if (el) el.textContent = "Сьогодні: "+fmtDur(taskTotal(S.task.id)+liveMs());
@@ -925,12 +1030,12 @@ function render(){
   $("phaseLabel").textContent = PHASE_NAME[S.phase];
   $("btnStart").innerHTML = '<svg class="icon"><use href="#i-'+(S.running?"pause":"play")+'"/></svg><span>'+(S.running ? "Пауза" : (S.remaining < dur(S.phase) ? "Продовжити" : "Старт"))+'</span>';
   const n = cfg.longEvery, done = S.workDone % n === 0 && S.phase==="long" ? n : S.workDone % n;
-  $("session").textContent = S.phase==="work" ? "Сесія "+(done+1)+" із "+n : S.phase==="long" ? "Цикл із "+n+" сесій завершено" : "Після сесії "+done+" із "+n;
+  $("session").textContent = S.phase==="work" ? "Заняття "+(done+1)+" із "+n : S.phase==="long" ? "Цикл із "+n+" занять завершено" : "Після заняття "+done+" із "+n;
   const nm = $("curName");
   if (S.task){ nm.textContent = S.task.name; nm.classList.remove("empty"); renderCurMeta(); }
   else { nm.textContent = S.phase==="work" ? "Обери задачу зі списку нижче" : "Відпочинок"; nm.classList.add("empty"); $("curMeta").textContent = S.phase==="work" && S.running ? "Час іде в «Без задачі»" : ""; }
   $("btnClearTask").hidden = !S.task;
-  renderClock(); renderTasks(); renderMiniTasks();
+  renderClock(); renderTasks(); renderMiniTasks(); renderQuests();
 }
 const PR = [["p1","Пріоритет 1","--p1"],["p2","Пріоритет 2","--p2"],["p3","Пріоритет 3","--p3"],["p4","Без пріоритету","--p4"]];
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -1133,11 +1238,22 @@ $("btnListen").onclick = () => { ensureAudio(); beep(1, true); setTimeout(()=>be
 window.addEventListener("beforeunload", e=>{ if (S.running){ e.preventDefault(); e.returnValue = ""; return ""; } });
 $("btnSettings").onclick = () => openSettings();
 function setFocusMode(on){ document.body.classList.toggle("focus-mode", on); if (!on) $("btnFocusMode").focus({preventScroll:true}); }
+$("btnQuest").onclick = openQuest;
+$("btnCloseQuest").onclick = () => $("questDlg").close();
+$("questDlg").addEventListener("click", e=>{ if (e.target===$("questDlg")) $("questDlg").close(); });
+$("qdInput").addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.isComposing){ e.preventDefault(); if (addQuest($("qdInput").value)) $("questDlg").close(); } });
+$("qInput").addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.isComposing){ e.preventDefault(); if (addQuest($("qInput").value)) $("qInput").value = ""; } });
+for (const id of ["qList","qdList"]) $(id).addEventListener("click", e=>{
+  const b = e.target.closest("button[data-q]"); if (!b) return;
+  if (b.dataset.q==="todoist") questToTodoist(b.dataset.id);
+  else dropQuest(b.dataset.id, b.dataset.q==="done" ? "Сайд-квест виконано" : "Викинуто");
+});
+window.addEventListener("storage", e=>{ if (e.key==="fp_quests") renderQuests(); });
 $("btnFocusMode").onclick = () => setFocusMode(true);
 $("btnExitFocus").onclick = () => setFocusMode(false);
 document.addEventListener("keydown", e=>{
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if ($("settingsDlg").open) return;
+  if ($("settingsDlg").open || $("questDlg").open) return;
   const t = e.target, tag = t && t.tagName;
   if (tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT" || (t && t.isContentEditable)) return;
   const k = e.key.toLowerCase(), code = e.code;
@@ -1145,6 +1261,7 @@ document.addEventListener("keydown", e=>{
   else if (e.shiftKey && code==="KeyN"){ e.preventDefault(); skip(); }
   else if (e.shiftKey && code==="KeyR"){ e.preventDefault(); reset(); }
   else if (!e.shiftKey && code==="KeyF"){ e.preventDefault(); setFocusMode(!document.body.classList.contains("focus-mode")); }
+  else if (!e.shiftKey && code==="KeyQ"){ e.preventDefault(); openQuest(); }
   else if (!e.shiftKey && code==="KeyM"){ e.preventDefault(); $("btnSound").click(); }
   else if (e.key==="Escape" && document.body.classList.contains("focus-mode")){ e.preventDefault(); setFocusMode(false); }
 });
@@ -1167,23 +1284,32 @@ async function openMini(){
   catch(e){ toast("Не вдалося відкрити міні-вікно.", "bad"); pip = null; return; }
   const d = pip.document;
   document.querySelectorAll("style, link[rel=stylesheet]").forEach(n => d.head.append(n.cloneNode(true)));
-  d.title = "Фокус-помодоро";
+  d.title = "Дзвінок";
   d.body.className = "mini-body";
   d.body.innerHTML = document.querySelector("svg[aria-hidden]").outerHTML +
     '<div class="mini" id="mini"><div class="m-top"><span class="m-phase" id="mPhase"></span><span class="m-time" id="mTime"></span></div>'+
     '<div class="m-bar"><i id="mBar"></i></div>'+
     '<select id="mTask" aria-label="Поточна задача"></select>'+
+    '<input id="mQuestIn" type="text" maxlength="300" autocomplete="off" placeholder="Сайд-квест… Enter" aria-label="Новий сайд-квест" hidden>'+
     '<div class="m-ctrl"><button class="m-play" id="mPlay"></button>'+
     '<button id="mSkip" title="Пропустити фазу" aria-label="Пропустити фазу"><svg class="icon"><use href="#i-skip"/></svg></button>'+
+    '<button class="m-quest" id="mQuest" title="Записати сайд-квест (Q)" aria-label="Записати сайд-квест"><svg class="icon"><use href="#i-flag"/></svg><b id="mQuestN" hidden></b></button>'+
     '<button class="m-tg" id="mTg" title="Ctrl+V тут додає скріншот; натисни, щоб надіслати в Telegram"><svg class="icon"><use href="#i-send"/></svg><b id="mTgN" hidden></b></button></div></div>';
   d.getElementById("mPlay").onclick = () => S.running ? pause() : start();
   d.getElementById("mSkip").onclick = skip;
   d.getElementById("mTask").onchange = e => { const v = e.target.value; selectTask(v ? TASKS.find(t=>t.id===v) : null); };
   d.getElementById("mTg").onclick = () => { if (window.fpTg && window.fpTg.count()) window.fpTg.send(); else { try{ window.focus(); }catch(e){} $("dzText").focus(); } };
+  // the quest field takes the place of the task picker while you type
+  const qin = d.getElementById("mQuestIn");
+  const showQ = on => { qin.hidden = !on; d.getElementById("mTask").hidden = on; if (on) qin.focus(); else qin.value = ""; };
+  d.getElementById("mQuest").onclick = () => showQ(qin.hidden);
+  qin.onkeydown = e => { if (e.key==="Escape" || (e.key==="Enter" && !e.isComposing)){ e.preventDefault(); if (e.key==="Enter") addQuest(qin.value); showQ(false); } };
   d.addEventListener("paste", e=>{ const fs = Array.from((e.clipboardData && e.clipboardData.files) || []); if (fs.length && window.fpTg){ e.preventDefault(); window.fpTg.add(fs); } });
-  d.addEventListener("keydown", e=>{ if (e.key===" " && e.target.tagName!=="SELECT" && e.target.tagName!=="BUTTON"){ e.preventDefault(); S.running ? pause() : start(); } });
+  d.addEventListener("keydown", e=>{ if (e.target===qin) return;
+    if (e.code==="KeyQ" && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); showQ(true); return; }
+    if (e.key===" " && e.target.tagName!=="SELECT" && e.target.tagName!=="BUTTON"){ e.preventDefault(); S.running ? pause() : start(); } });
   pip.addEventListener("pagehide", () => { pip = null; });
-  renderMini(); renderMiniTasks();
+  renderMini(); renderMiniTasks(); renderQuests();
 }
 function renderMini(){
   if (!pip) return;
@@ -1279,7 +1405,7 @@ $("dzFind").onclick = async () => {
   }catch(e){ setupNote("Помилка: "+e.message, "bad"); }
 };
 $("dzTest").onclick = async () => {
-  try{ await api("sendMessage", {chat_id:tg.chatId||"", text:"✅ Фокус-помодоро підключено"}); toast("Тестове повідомлення надіслано"); }
+  try{ await api("sendMessage", {chat_id:tg.chatId||"", text:"✅ Дзвінок підключено"}); toast("Тестове повідомлення надіслано"); }
   catch(e){ setupNote("Помилка: "+e.message, "bad"); }
 };
 

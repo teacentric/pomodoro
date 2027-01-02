@@ -1,8 +1,11 @@
-# Фокус-помодоро
+# Дзвінок
 
-Помодоро-таймер із задачами з Todoist. Відкривається на GitHub Pages і встановлюється в Chrome як застосунок (значок із хвилинами на панелі завдань).
+Таймер занять (помодоро) із задачами з Todoist. Відкривається на GitHub Pages і встановлюється в Chrome як застосунок (значок із хвилинами на панелі завдань).
 
 Todoist-токен вводиться на сторінці й зберігається лише в браузері.
+
+## Сайд-квести
+Press **Q** during a lesson (or the flag button, also in the mini window), type the thought that pulls you away, press Enter. The timer keeps going and the list stays hidden until the break or a pause. Then each item can be marked done, sent to the Todoist inbox or thrown away. Items older than 7 days disappear. The list lives in this browser only (`fp_quests`).
 
 ## «Передати» (phone)
 `/send/` is a separate small app for the phone: text, links, screenshots and files go to your own Telegram through your bot. Install it from Chrome on Android (⋮ → «Додати на головний екран» / «Встановити застосунок»); it then appears in the system «Поділитися» menu. Bot setup is behind the gear; the token stays in that browser only.

@@ -188,7 +188,16 @@ button.link:hover{color:var(--work);background:transparent}
 @keyframes nudge{0%{box-shadow:0 0 0 0 var(--work)}100%{box-shadow:0 0 0 6px transparent}}
 @media (prefers-reduced-motion:reduce){.pick-me .task .chk,.live{animation:none}.ring .prog{transition:none}}
 
-/* Today */
+/* Today: folded to one line unless opened */
+.stats{display:block;padding:0}
+.stats>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:var(--r-card)}
+.stats>summary::-webkit-details-marker{display:none}
+.stats>summary:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+.stats>summary .st{margin-left:auto;font-size:13px;color:var(--muted)}
+.stats>summary .icon{width:16px;height:16px;color:var(--muted);transition:transform .15s}
+.stats[open]>summary .icon{transform:rotate(90deg)}
+.stats[open]>summary .st{visibility:hidden}
+.stats-in{display:flex;flex-direction:column;gap:14px;padding:0 22px 22px}
 .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .totals div{display:flex;flex-direction:column}
 .totals div+div{border-left:1px solid var(--line);padding-left:12px}
@@ -407,8 +416,9 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
   </div>
 
   <div class="col">
-    <section class="card">
-      <div class="card-head"><h2>Сьогодні</h2></div>
+    <details class="card stats" id="statsPanel">
+      <summary><h2>Сьогодні</h2><span class="st num" id="statsSum"></span><svg class="icon"><use href="#i-chev"/></svg></summary>
+      <div class="stats-in">
       <div class="totals">
         <div><b id="totFocus">0:00</b><span>Фокус, год</span></div>
         <div><b id="totPomos">0</b><span>Заняття</span></div>
@@ -416,7 +426,8 @@ dialog.settings::backdrop{background:rgba(16,30,27,.35)}
       </div>
       <div class="stack" id="stack" hidden></div>
       <div id="logList" style="display:flex;flex-direction:column;gap:8px"></div>
-    </section>
+      </div>
+    </details>
 
     <section class="card" id="questPanel">
       <div class="card-head"><h2><svg class="icon q-flag"><use href="#i-flag"/></svg>Сайд-квести <span class="count" id="qCount">0</span></h2></div>
@@ -1141,7 +1152,7 @@ function renderLog(){
   const live = liveMs();
   if (live){ const k = S.task ? S.task.id : "none"; const v = byTask.get(k)||{name:S.task?S.task.name:"Без задачі", ms:0}; v.ms += live; byTask.set(k, v); }
   const total = [...byTask.values()].reduce((s,v)=>s+v.ms,0);
-  $("totFocus").textContent = fmtHM(total);
+  $("totFocus").textContent = fmtHM(total); $("statsSum").textContent = fmtDur(total);
   $("totPomos").textContent = store.get("pomos_"+dayKey(), 0);
   $("totTasks").textContent = doneToday.length;
   const doneIds = new Set(doneToday.map(d=>d.id));
@@ -1238,6 +1249,8 @@ $("btnListen").onclick = () => { ensureAudio(); beep(1, true); setTimeout(()=>be
 window.addEventListener("beforeunload", e=>{ if (S.running){ e.preventDefault(); e.returnValue = ""; return ""; } });
 $("btnSettings").onclick = () => openSettings();
 function setFocusMode(on){ document.body.classList.toggle("focus-mode", on); if (!on) $("btnFocusMode").focus({preventScroll:true}); }
+$("statsPanel").open = store.get("statsOpen", false);
+$("statsPanel").addEventListener("toggle", () => store.set("statsOpen", $("statsPanel").open));
 $("btnQuest").onclick = openQuest;
 $("btnCloseQuest").onclick = () => $("questDlg").close();
 $("questDlg").addEventListener("click", e=>{ if (e.target===$("questDlg")) $("questDlg").close(); });
@@ -1257,7 +1270,7 @@ document.addEventListener("keydown", e=>{
   const t = e.target, tag = t && t.tagName;
   if (tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT" || (t && t.isContentEditable)) return;
   const k = e.key.toLowerCase(), code = e.code;
-  if (e.key===" " && !(tag==="BUTTON" || tag==="A" || (t && t.getAttribute && t.getAttribute("role")==="button"))){ e.preventDefault(); S.running ? pause() : start(); }
+  if (e.key===" " && !(tag==="BUTTON" || tag==="A" || tag==="SUMMARY" || (t && t.getAttribute && t.getAttribute("role")==="button"))){ e.preventDefault(); S.running ? pause() : start(); }
   else if (e.shiftKey && code==="KeyN"){ e.preventDefault(); skip(); }
   else if (e.shiftKey && code==="KeyR"){ e.preventDefault(); reset(); }
   else if (!e.shiftKey && code==="KeyF"){ e.preventDefault(); setFocusMode(!document.body.classList.contains("focus-mode")); }
